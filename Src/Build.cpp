@@ -985,7 +985,7 @@ cout << "Doing curv stats\n" << flush ;
 cout << "Doing lagr stats\n" << flush ;
     for (const auto& rec : lagr) lagrstats.add (rec) ;
 cout << "Doing geo stats\n" << flush ;
-    TASK_ARENA (Save::maxgeothread(), bckt,
+    TASK_ARENA (Save::geothreadnum(), bckt,
 	FOR_EACH (bckt.begin(), bckt.end(), Build::do_geostat_bckt)) ;
     }
 

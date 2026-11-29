@@ -465,7 +465,7 @@ void Numerics::do_dvev (doub s, const Rvec& v, Rvec& dv)	// Evaluate vev derivs
 	}
     else numerics.vev_buf = numerics.vev.memptr() ;
 
-    TASK_ARENA (Save::maxgeothread(), bckt,
+    TASK_ARENA (Save::geothreadnum(), bckt,
 	FOR_EACH (bckt.begin(), bckt.end(), do_dvev_bckt)) ;
 
     if (blab > 2)

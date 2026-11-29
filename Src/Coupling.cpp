@@ -5,10 +5,6 @@ AdjTerm::AdjTerm ()				// Default constructor
     : poly { global.baseobs }
     {}
 
-AdjTerm::AdjTerm (Coeff& c, ObsPoly& p, bool img)	// Construct
-    : coeff (c), imag (img), poly (p)
-    {}
-
 uint Coupling::ncoup ()				// # couplings for stage
     {
     return ncoup (global.stage) ;
@@ -53,6 +49,17 @@ bool Coupling::update (const Couplings& tmp)	// Update values?
     return true ;
     }
 
+ostream& operator<< (ostream& stream, const vector<AdjTerm>& vec)	// Print AdjTerm list
+    {
+    string sep ;
+    for (const auto& term : vec)
+	{
+	stream << sep << term.coeff << "( " << term.poly << " ) " ;
+	sep = "+ " ;
+	}
+    return stream ;
+    }
+
 ostream& operator<< (ostream& stream, const Coeff& coeff)	// Print Coeff
     {
     for (const auto& f : coeff)
@@ -64,17 +71,6 @@ ostream& operator<< (ostream& stream, const Coeff& coeff)	// Print Coeff
 				stream << Coupling::list[c].data() ;
 	if (std::abs(e) != 1)	stream << "^" << std::abs(e) ;
 				stream << " " ;
-	}
-    return stream ;
-    }
-
-ostream& operator<< (ostream& stream, const vector<AdjTerm>& vec)	// Print AdjTerm list
-    {
-    string sep ;
-    for (const auto& term : vec)
-	{
-	stream << sep << term.coeff << "( " << term.poly << " ) " ;
-	sep = "+ " ;
 	}
     return stream ;
     }

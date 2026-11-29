@@ -16,8 +16,8 @@ static constexpr int	elemsiz { sizeof (Element) } ;
 static union Buffer					// Alignment buffer
     {
     Buffer() {} ;
-    Element		elem ;
     array<symb,elemsiz>	byte ;
+    Element		elem ;
     }			buffer ;
 
 void Save::save_sys ()					// Save sys info
@@ -155,6 +155,17 @@ void Save::save_vev ()					// Save vev data
     if (blab) cout << "Writing data set to " << vevpath << "\n" ;
     write_coup () ;
     write_vev  () ;
+    }
+
+void Save::load_vev (int set)			// Load vev data set
+    {
+    if (global.info(global.stage).vevfile.stream.is_open())
+	{
+	if (read_coup (set,true)) read_vev (set) ;
+	else gripe (format("Cannot load vev set {}", set)) ;
+	Print::print_couplings() ;
+	}
+    else gripe ("No open vev data file") ;
     }
 
 string Save::find_file (const string& dir, const string& file)
@@ -1011,17 +1022,6 @@ void Save::read_vev (int set)				// Read Vev data
     if (blab > 1) cout << "Loaded Vev\n" << flush ;
     }
 
-void Save::load_vev (int set)			// Load vev data set
-    {
-    if (global.info(global.stage).vevfile.stream.is_open())
-	{
-	if (read_coup (set,true)) read_vev (set) ;
-	else gripe (format("Cannot load vev set {}", set)) ;
-	Print::print_couplings() ;
-	}
-    else gripe ("No open vev data file") ;
-    }
-
 void Save::write_stat ()				// Write Stat record
     {
     const auto&	blab	{ Blab::level(Blab::SAVE) } ;
@@ -1075,7 +1075,7 @@ void Save::read_stat ()				// Read Stat record
     if (blab > 1) cout << "Loaded Stat\n" << flush ;
     }
 
-uint Save::maxgeothread ()			// Max # geo read threads
+uint Save::geothreadnum ()			// Max # geo read threads
     {
     auto nthread { global.maxthread } ;
     if (global.geoswap && maxgeorec)
@@ -1101,3 +1101,4 @@ long Save::datasetsize ()			// Coupling + vev record size
     {
     return coupsize() + vevsize() ;
     }
+

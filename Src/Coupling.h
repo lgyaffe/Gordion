@@ -72,7 +72,8 @@ class AdjTerm				// ObsPoly times adjustable coupling
     ObsPoly	poly  ;			// Observable polynomial
 
     AdjTerm () ;				
-    AdjTerm (Coeff&, ObsPoly&, bool = false) ;
+    AdjTerm (Coeff& c, ObsPoly& p, bool img = false)	// Construct
+	: coeff (c), imag (img), poly (p) {}
 
     friend ostream& operator<< (ostream&, const vector<AdjTerm>&) ;
     } ;

@@ -1,5 +1,4 @@
 #include "Global.h"
-#include "Numerics.h"
 
 void Global::stageinit (uint i)			// Stage initialization
     {

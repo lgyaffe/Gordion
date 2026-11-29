@@ -1,6 +1,6 @@
 #include "Rep.h"
 #include "Gripe.h"
-#include <numeric>
+#include <numeric>					// for std::lcm
 
 Proj::Proj (const string& s, doub d, SymmSum&& v)	// Construct irrep projector
     :

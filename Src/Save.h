@@ -64,7 +64,7 @@ namespace Save
     long vevsize	() ;		// Vev record size
     long coupsize	() ;		// Coupling record size
     long datasetsize	() ;		// Total dataset size
-    uint maxgeothread	() ;		// Max # geo read threads
+    uint geothreadnum	() ;		// # geo read threads
 
     string stageabbrev	(uint, const string&) ; // File name info
 

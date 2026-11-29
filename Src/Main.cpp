@@ -4,7 +4,6 @@
 #include "Parse.h"
 #include "Save.h"
 #include "OS.h"
-#include <fstream>
 #include <filesystem>
 #include <csignal>
 #include <getopt.h>
@@ -30,6 +29,13 @@ void process_flags (int argc, char** argv)	// Get command line flags
     cout << std::boolalpha ;
     }
 
+void sig_catch (int signum)			// Catch interrupts
+    {
+    global.interrupt = true ;
+    std::cerr << "\nCaught Interrupt!\n" ;
+    if (Parse::awaiting) quit(1) ;
+    }
+
 [[noreturn]] void quit (int code)		// Exit program
     {
     auto end  { high_resolution_clock::now() } ;	// Ending time
@@ -43,13 +49,6 @@ void process_flags (int argc, char** argv)	// Get command line flags
 		     << "System memory: " << nicemem  (memtot())  << "\n" ;
 	}
     exit (code) ;
-    }
-
-void sig_catch (int signum)			// Catch interrupts
-    {
-    global.interrupt = true ;
-    std::cerr << "\nCaught Interrupt!\n" ;
-    if (Parse::awaiting) quit(1) ;
     }
 
 int main (int argc, char** argv)		// Main program
