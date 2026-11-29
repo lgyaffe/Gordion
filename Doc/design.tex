@@ -22,6 +22,7 @@
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{1.2pt}
 \setlength{\cftparskip}{2pt} % paragraph spacing across entries
+\setlength{\cftbeforesecskip}{8pt}
 
 \makeatletter
 \renewcommand{\tt}{\begingroup\catcode`_=12\def\_{\string_}\tt@}
@@ -32,10 +33,11 @@
 
 \title
     {
+    \vspace*{-18pt}
     Gordion: Design and Implementation Notes
     \vspace*{-8pt}
     }
-\date	{\small\today\vspace*{-30pt}}
+\date	{\small\today\vspace*{-40pt}}
 \author	{Laurence G.~Yaffe}
 \affil{%
     \small
@@ -46,7 +48,6 @@
 \begin	{document}
 \maketitle
 \tableofcontents
-%\newpage
 \setlength{\parskip}{5pt plus 2pt minus 1pt}
 \pagenumbering{arabic}
 
@@ -798,7 +799,7 @@ to generate fermion bilinears without any electric field insertions
 (termed \tt{Fermion} observables) followed,
 for Hamiltonian theories, by the generation of
 fermion bilinears with one
-electric field insertion (termed \tt{Efermions}).
+electric field insertion (termed \tt{efermions}).
 
 Proper sequencing of these various observable generation
 passes is needed to enable correct 
@@ -1159,7 +1160,7 @@ the coherence Lie algebra makes this problematic.
 A partial solution, for Hamiltonian theories, is to
 regard the base state expectation of
 the double variation of the gauge kinetic energy,
-$\langle 0 | [[\tr(E^2), \cdot \, ], \cdot \,  ]|0\rangle$,
+$\langle 0 | [ [\tr(E^2), \cdot \, ], \cdot \,  ]|0\rangle$,
 as defining a pseudo-metric.
 This pseudo-metric is non-degenerate within the subspace
 of generators in the coset space $\mathcal H$.
@@ -1629,7 +1630,8 @@ The program handles several types of input and output files:
     Program output may be directed to an output file,
     instead appearing on the standard output stream \tt{std::cout},
     by using the \tt{write} command.
-    (One may also redirect output back to \tt{std::cout}.)
+    (One may also redirect output back to \tt{std::cout} with a
+    \tt{write -} command.)
 
 \item [Sys info files]~\\
     All symbolic information, including the selected
@@ -1638,7 +1640,7 @@ The program handles several types of input and output files:
     gradient and curvature of the Hamiltonian (or free energy),
     and the symbolic geodesic equations may be saved
     in a \textit{system information} (or \tt{.sys}) file.
-    These binary sus-info files may also be
+    These binary \textit{sys-info} files may also be
     loaded using the \tt{load} command (or by listing
     on the initial program command line).
     This allows one to perform the symbolic part of a calculation
@@ -1652,15 +1654,15 @@ The program handles several types of input and output files:
     The list of observable expectation values (or \textit{vev's}),
     together with the values of adjustable coupling constants,
     may be stored in \textit{vacuum expectation} (or \tt{.vev}) data files.
-    Such files may hold multiple data sets recording observable
+    These \textit{vev-data} files may hold multiple data sets recording observable
     expectation values for different values of coupling constants.
-    Information stored in such binary vev-data files may
+    Information stored in such binary \textit{vev-data} files may
     also be loaded
     using the \tt{load} command
     (or by listing on the program command line).
     The particular data set loaded may be user specified or, by default,
     is the last data set in a vev-data file.
-    Vev data files may be saved with the explicit \tt{save vev}
+    \textit{Vev-data} files may be saved with the explicit \tt{save vev}
     command or, if \tt{autosave} is set to \tt{true},
     will be written automatically after each successful minimization step.
 
@@ -1681,17 +1683,18 @@ The program handles several types of input and output files:
 \end{description}
 
 For theories with fermions,
-separate sys-info, vev-data and MMA results files are generated
+separate \textit{sys-info}, \textit{vev-data} and \textit{MMA} results
+files are generated
 for the pure gauge parts of a calculation and for the fermion
 portions of a calculation.
 Gauge information is stored in files named to indicate the
 theory type and the maximum orders of generators and observables,
 with file extensions indicating the file type.
-Sys-info and vev-data file names include an additional two
+\textit{Sys-info} and \textit{vev-data} file names include an additional two
 (upper case) characters formed from a hash code or check-sum
 of the entire set of gauge observables;
-this serves to distinguish which vev-data files are associated
-with a given sys-info file.
+this serves to distinguish which \textit{vev-data} files are associated
+with a given \textit{sys-info} file.
 If observable approximation is turned on, a further `a'
 is appended to the file name.
 As an example, gauge stage output files for 3+1 dimensional Hamiltonian
@@ -1864,7 +1867,6 @@ common terms in the result of commutator evaluation
 leads to substantially shorter expressions.
 But the actual size of the polynomial script
 for the described 2D calculation is still 300\,Gb!
-For a 3D Hamiltonian calculation, [[...]]
 
 This illustrates why polynomial storage, memory utilization,
 and possible swapping of information to disk are all
@@ -1951,21 +1953,6 @@ Basic programming environment assumptions are:
     for linear algebra and scientific computing} is available.
 \end{itemize}
 
-[[FIX!]]
-
-[[DELPHI ifdefs]]
-
-As discussed below, by setting a preprocessor variable
-\tt{NUM32} the code may be compiled to use 32 bit integers
-for observable indices and 32 bit floats for polynomial coefficients.
-When \tt{NUM32} is not set, the default is to use 64 bit
-variables for both observable indices and polynomial coefficients.
-Compiling (and running) in \tt{NUM32} mode nearly halves the size of
-system information files and memory used for polynomial storage,
-but in this mode the maximum number of retained obsrevables
-is limited to $2^{31} - 1$, and 63 is the maximum allowable
-generator or observable order creation order.
-
 Stylistic conventions employed in the code include:
 \begin{itemize}\advance\itemsep -3pt
 \item
@@ -1983,10 +1970,10 @@ Stylistic conventions employed in the code include:
     and indented relative to the preceding statement or expression.%
     \footnote
 	{
-	This is not the most common C or C++ convention, but it is the best choice
-	for program clarity.
+	This is not the most common C or C++ convention, but it is 
+	viewed as the best choice for program clarity.
 	}
-    The few exceptions are generally for short, simple inline functions in header files.
+    The occasional exceptions are generally for short, simple inline functions.
 \end{itemize}
 
 \section {Compilation \& linking}
@@ -2023,11 +2010,25 @@ with a \tt{-g} compiler flag is performed.
 Otherwise, an optimized parallel compilation
 with \tt{-O3 -DPARALLEL} compiler flags is performed.
 
-If \tt{NUM32=1} is include on the \tt{make} command line, then the
-preprocessor variable \tt{NUM32} will be set and, as indicated above,
-32 bit variables will be used for observable indices and polynomial coefficients.
-Note that sys-info and vev-data files produced by \tt{NUM32} compilations are
-incompatible with those from compilations using the default (64-bit) types
+For theories with fermions,
+adding \tt{MASSSCALE=}$n$ to the \tt{make} command line,
+for some non-zero value $n$,
+will cause fermion masses to be scaled with the
+specified power of the gauge coupling $\lambda$.
+
+The code may be compiled to use either 32 or 64 bit integers
+for observable indices, along with either 32 or 64 bit floating point
+polynomial coefficients.
+The default is 32 bit indices and coefficients, but
+if the preprocessor variable \tt{NUM64} is defined,
+for example, but including \tt{NUM64=1} on the \tt{make} command line,
+then 32 bit variables will be used for observable indices and polynomial coefficients.
+Compiling (and running) in \tt{NUM64} mode nearly doubles the size of
+\textit{sys-info} files and memory used for polynomial storage,
+but in this mode the maximum number of retained obsrevables
+is not limited to $2^{31} - 1$, as is the case in the default 32 bit mode.
+\textit{Sys-info} and \textit{vev-data} files produced by \tt{NUM64} compilations are
+incompatible with those from compilations using the default (32-bit) types
 for observable expectation values and polynomial coefficients.
 
 The environmental variable
@@ -2043,11 +2044,21 @@ Likewise,
 \section {Source files}
 \label{sec:files}
 
+Approximately 30\% of the souce code is shared with
+the sister program \tt{delphi}, which uses a master field
+representation instead of an explicit list of observables.
+In shared source files, small changes needed
+between the two programs are handled with
+\tt{\#ifdef DELPHI} or \tt{\#ifndef DELPHI} preprocessor
+conditionals.
+This code sharing is only present in source files for
+which the needed changes are fairly minimal and straighforward.
+
 The following descriptions of each source file aim
 to provide a overview of the code at an intermediate level
-of detail, highlighting the class structure,
-summarizing the operation of each function,
-and hopefully making it easier to examine and
+of detail, highlighting the class structure and
+summarizing the operation of functions,
+hopefully making it easier to examine and
 understand the actual source code.
 
 \ttsubsec {Assess.\{h,cpp\}}\label{sec:Anaalyze}
@@ -2061,7 +2072,7 @@ and defines:
     \tt{class Site}, holding information relevant to finding
     and examining self-intersections in observables.
     Data members are:
-    \begin{itemize}
+    \begin{itemize}\advance\itemsep -3pt
     \item
     \tt{ulong point}, recording a site's coordinates
     relative to the first symbol in the observable;
@@ -2085,7 +2096,7 @@ and defines:
     choosing a pair of coinciding \tt{Site}'s at which to
     factor an observable into sub-observables.
     Data members are:
-    \begin{itemize}
+    \begin{itemize}\advance\itemsep -3pt
     \item
     \tt{float score}, discussed below;
     \item
@@ -2114,7 +2125,7 @@ File \tt{Assess.cpp} includes
 \tt{Gripe.h},
 and defines the following functions
 (all of which are declared in \tt{Obs.h}):
-\begin{itemize}
+\begin{itemize}\advance\itemsep -3pt
 \item
     \tt{ObsList::assess}, whose single argument is an
     \tt{Obs} generated by the commutation routines.
@@ -2176,7 +2187,7 @@ and defines the following functions
 	then the routine \tt{Obs::classify} is called to determine
 	the expectation order of the observable.
 	(The \tt{ObsList::classify} boolean is only set true for
-	the main \tt{ObsList::obs} list.)
+	the main \tt{global.obs} list.)
 	If the classification function return value indicates that the
 	observable's strong coupling order equals the target
 	set by \tt{global.maxord()},
@@ -2279,6 +2290,61 @@ and defines the following functions
 	following \tt{approximate} routine).
 
     \item
+	\tt{Obs::reduce}, which explicitly commutes the
+	observable in question with primary \tt{Op}'s
+	in order to identify which such operation leads
+	to terms already present in the \tt{ObsList}
+	and whose sum of expectation orders plus the
+	order of the generator \tt{Op} is minimal.
+	As discussed in Ref.~\cite{CSVAII}, properly
+	executed, the result defines the expectation
+	order of the initial observable.%
+	\footnote
+	    {%
+	    There is a subtlety involving whether one
+	    first collects terms resulting from the
+	    commutation which, in translationally
+	    invariant states, can lead to cancellations
+	    for certain observables such as
+	    \tt{AXAx} or \tt{AXXAxx}.
+	    Such exact cancellations would not occur
+	    in, for example, were the theory to have a varying
+	    position-dependent coupling constant.
+	    As such variations have no bearing on the
+	    structure of the strong-coupling expansion,
+	    the \tt{reduce} routine treats the separate
+	    terms in these special-case cancellations as
+	    establishing a possible expectation order.
+	    }
+	For \tt{Eloop} observables (i.e., loops containing
+	one electric field insertion), commutation with
+	a single plaquette (or a primary Wilson line)
+	is tested, thereby leading to no-$E$ loops
+	which will already be known (up to the
+	specified \tt{maxord()} limit), so if no
+	term in the commutation result leads to a known loop,
+	the expectation order of the initial \tt{Eloop} must
+	lie beyond the \tt{maxord()} limit.
+	For \tt{Fermion} observables, commutation with
+	single link fermion hopping \tt{Op}'s
+	(those whose staggering is such that they map phase space
+	coordinates to phase space coordinates) are tested
+	with, again, at least one such commutator evaluation
+	necessarily leading to a lower (expectation) order
+	fermion bilinear which will already be known if the original
+	bilinear is destined to be retained.
+	For \tt{efermion} observables (i.e., fermion bilinears with
+	one electric field insertion), both plaquette
+	(\& Wilson line) generators as well as single link
+	fermion hopping generators are tested, while
+	for \tt{EEloop} observables (i.e., loops with two electric field
+	insertions), in addition to commutation
+	with basic plaquettes (\& Wilson lines), evaluation
+	of the pure-loop terms which can emerge from commutation
+	with single-$E$ plaquettes (and single-$E$ inserted
+	Wilson lines) is also performed.
+
+    \item
 	\tt{Obs::approximate} which, (similar to \tt{factorize})
 	first calls \tt{Obs::sitelist} to generate a sorted list of \tt{Site} objects
 	identifying every location along the \tt{Str}
@@ -2327,61 +2393,6 @@ and defines the following functions
 	and the number of preceding electric field insertions.
 
     \item
-	\tt{Obs::reduce}, which explicitly commutes the
-	observable in question with primary \tt{Op}'s
-	in order to identify which such operation leads
-	to terms already present in the \tt{ObsList}
-	and whose sum of expectation orders plus the
-	order of the generator \tt{Op} is minimal.
-	As discussed in Ref.~\cite{CSVAII}, properly
-	executed, the result defines the expectation
-	order of the initial observable.%
-	\footnote
-	    {%
-	    There is a subtlety involving whether one
-	    first collects terms resulting from the
-	    commutation which, in translationally
-	    invariant states, can lead to cancellations
-	    for certain observables such as
-	    [[\tt{AXAx}]] or \tt{AXXAxx}.
-	    Such exact cancellations would not occur
-	    in, for example, were the theory to have a varying
-	    position-dependent coupling constant.
-	    As such variations have no bearing on the
-	    structure of the strong-coupling expansion,
-	    the \tt{reduce} routine treats the separate
-	    terms in these special-case cancellations as
-	    establishing a possible expectation order.
-	    }
-	For \tt{Eloop} observables (i.e., loops containing
-	one electric field insertion), commutation with
-	a single plaquette (or a primary Wilson line)
-	is tested, thereby leading to no-$E$ loops
-	which will already be known (up to the
-	specified \tt{maxord()} limit), so if no
-	term in the commutation result leads to a known loop,
-	the expectation order of the initial \tt{Eloop} must
-	lie beyond the \tt{maxord()} limit.
-	For \tt{Fermion} observables, commutation with
-	single link fermion hopping \tt{Op}'s
-	(those whose staggering is such that they map phase space
-	coordinates to phase space coordinates) are tested
-	with, again, at least one such commutator evaluation
-	necessarily leading to a lower (expectation) order
-	fermion bilinear which will already be known if the original
-	bilinear is destined to be retained.
-	For \tt{Efermion} observables (i.e., fermion bilinears with
-	one electric field insertion), both plaquette
-	(\& Wilson line) generators as well as single link
-	fermion hopping generators are tested, while
-	for \tt{EEloop} observables (i.e., loops with two electric field
-	insertions), in addition to commutation
-	with basic plaquettes (\& Wilson lines), evaluation
-	of the pure-loop terms which can emerge from commutation
-	with single-$E$ plaquettes (and single-$E$ inserted
-	Wilson lines) is also performed.
-
-    \item
 	\tt{Obs::u1bound}, which for pure gauge loops, generates
 	a lower bound on the expectation order the loop would have
 	in a $U(1)$ pure gauge theory which, in turn, provides
@@ -2422,7 +2433,7 @@ and defines the following functions
 Header file \tt{Blab.h} includes
 \tt{Types.h} and
 \tt{<map>}, and defines:
-\begin{itemize}
+\begin{itemize}\advance\itemsep -3pt
 \item
     \tt{class Blab}, which contains:
     \begin{itemize}
@@ -2468,19 +2479,128 @@ File \tt{Build.cpp} includes
 \tt{Build.h},
 \tt{Canon.h},
 \tt{Commute.h},
-\tt{Numerics.h},
+\tt{Parallel.h},
 \tt{Rep.h},
 \tt{Save.h},
-\tt{Blab.h} and
-\tt{Gripe.h}, and defines the following functions:
-\begin{itemize}
+\tt{Blab.h},
+\tt{Gripe.h} and
+\tt{<mutex>},
+and defines the static variables:
+\begin{itemize}\advance\itemsep -3pt
 \item
-    \tt{Build::clearobs} which, depending on the stage
-    argument, removes either all observables, or all fermion
-    observables, from both \tt{ObsList::obs} and \tt{Canon.cache},
-    and calls \tt{Global::clearpolys} to clear the associated script polynomials.
+    \tt{int cord}, used to pass the target creation order
+    to the various \tt{do_*_bckt} observable generation routines;
 \item
-    \tt{Build::mk_obs} which
+    \tt{ObsBag newobs}, used to hold a growing set of newly generated
+    observables before their insertion into the master observable
+    list at the end of each observable generation pass;
+\item
+    \tt{vector<Op> primepOps}, used to hold the set of primary
+    conjugate momentum \tt{Op}'s, for use by 
+    \tt{do_Fermion_bckt} and \tt{do_efermion_bckt};
+\item
+    \tt{std::mutex obsmutex}, used to synchronize additions to
+    \tt{ObsBag newobs} from different threads;
+\item
+    \tt{constexpr int single_thread\,=\,1024}, which sets a
+    threshold for when to switch to multi-threaded generation
+    of further observables.
+\end{itemize}
+The file then defines the namespace \tt{Build} functions:
+\begin{itemize}\advance\itemsep -3pt
+\item
+    \tt{Build::mk_eqns} which, if called for the vacuum
+    representation,
+    calls \tt{mk_ham} and \tt{mk_grad}.
+    For any representation it then calls \tt{mk_curv}
+    and (if a Hamiltonian theory) \tt{mk_lagr}.
+    Finally, only for the vacuum representation,
+    it calls \tt{mk_geos}.
+
+\item
+    \tt{Build::mk_ham} which, for the current minimization stage,
+    canonicalizes and catalogs in the master observable list
+    each observable appearing in the Hamiltonian
+    or free energy as defined in \tt{global.info().Hterms},
+    and stores the collected result as a packed polynomial
+    in \tt{global.data().ham}.
+
+\item
+    \tt{Build::mk_grad}, which loops over all terms
+    in \tt{global.info().Hterms}, evaluating their
+    gradient with respect to all $T$-even vacuum
+    representation generators
+    (of either gauge or fermi type, depending on the current
+    minimization stage), by calling
+    \tt{commute_poly} for each term and each such generator.
+    Results are stored in \tt{global.data().gradient}
+    and gradient polynomial statistics are stored
+    in \tt{global.} \tt{info().count.gradstats}.
+
+\item
+    \tt{Build::mk_curv},
+    which loops over all terms
+    in \tt{global.info().Hterms}, evaluating their
+    second variations with all generators
+    in the specified symmetry representation
+    (of either gauge or fermi type, depending on the current
+    minimization stage),
+    by calling \tt{commute_poly} for each term and one generator,
+    and then calling \tt{commute_poly} with that intermediate
+    result and the second generator.
+    Time reversal symmetry implies that the resulting curvature
+    matrix is block-diagonal; this is taken into account.
+    A temporary \tt{ObsList} is used to store the intermediate
+    results of the first commutation.
+    For the vacuum representation,
+    terms resulting from the first commutation may be canonicalized,
+    but not for non-vacuum representations.
+    The resulting curvature matrix expressions
+    are stored in
+    \tt{global.data().curv[global.repnum]}
+    and polynomial statistics accumulated
+    in \tt{global.info().count.curvstats}.
+
+\item
+    \tt{Build::mk_lagr},
+    which evaluates the commutator of pairs of generators
+    in the specified symmetry representation
+    (of either gauge or fermi type, depending on the current
+    minimization stage),
+    by calling \tt{commute_gen}.
+    Time reversal symmetry implies that the resulting Lagrange
+    matrix is block off-diagonal; this is taken into account.
+    Results are stored in \tt{global.data().lagr[global.repnum]}
+    and polynomial statistics are accumulated
+    in \tt{global.info().count.lagrstats}.
+    A warning is given if
+    the list of observables does not contain those which result
+    from the commutator of any two generators, based on a presumption
+    that spectrum results are likely unreliable
+    if observable truncation affects the Lagrange bracket itself.
+    (In such cases, suspending highest order generators in
+    spectrum calculations may be appropriate.)
+    To avoid such truncation in the Lagrange bracket,
+    the observable truncation order should be
+    at least four times the maximal generator creation order.
+
+\item
+    \tt{Build::mk_geos}, which evaluates the
+    symbolic geodesic equations for observables
+    of either pure gauge or fermionic type,
+    depending on the minimization stage.
+    To enable efficient multi-threading,
+    the sum over observables is partitioned into
+    multiple buckets, with a \tt{for_each} loop
+    over the list of buckets calling
+    \tt{Build::mk_geo_bkt} for each bucket of observables.
+    As noted above, the setting of the preprocessor
+    symbol \tt{PARALLEL} controls whether a
+    single-threaded or multi-threaded \tt{for_each} loop
+    is used.
+
+\item
+    \tt{Build::mk_obs}, which first
     clears any previously build observables for the current minimization stage
     beyond the specified target strong-coupling order,
     initializes the master observable list
@@ -2490,47 +2610,48 @@ File \tt{Build.cpp} includes
     to a specified target, generating on each pass all
     observables of a given strong-coupling order.
     Prior to this loop, booleans
-    \tt{ObsList::obs.freeze} and
-    \tt{Canon::cache.freeze} are set to \tt{true}
+    \tt{global.obs.freeze} and
+    \tt{Canon::cache.freeze} are set to \tt{false}
     so that additions to the observable list and canonicalization cache
-    may be made, and
-    \tt{ObsList::obs.approx} is set to \tt{false}.
+    may be made, 
+    \tt{global.obs.approx} is set to \tt{false},
+    and \tt{global.obs.classify} to \tt{true}.
+    %
     Within the loop,
-    when \tt{global.stage == Global::Gauge}
-    the routine
-    \tt{Build::mk_loops} is called, followed 
-    (for Hamiltonian theories) by
-    \tt{Build::mk_Eloops} and \tt{Build::mk_EEloops}.
+    if \tt{global.stage == Global::Gauge}
+    routines
+    \tt{Build::mk_loops}
+    \tt{Build::mk_Eloops} and \tt{Build::mk_EEloops}
+    are called
+    (the latter two only for Hamiltonian theories).
     Alternatively, when \tt{global.stage == Global::Fermi},
     a temporary list of primary conjugate momenta \tt{Op}'s is
     constructed for later use by the multi-threaded
     routines \tt{do_Fermion_bckt}
-    and \tt{do_Efermion_bckt}.
-    Then \tt{Build::mk_fermions} is called,
-    followed (for Hamiltonian theories)
-    by \tt{Build::mk_Efermions}.
+    and \tt{do_efermion_bckt}.
+    Then \tt{Build::mk_fermions} 
+    and \tt{Build::mk_efermions}
+    (for Hamiltonian theories) are called.
     Finally
     \tt{ObsList::do_fermiinit} is called
     to generate the fermion initialization map.
+    %
     Upon the completion of the the observable generation loop,
     if the observable list has lengthened
-    then previously constructed polynomial scripts are cleared,
-    and \tt{global.mk_bcktlist} and
-    \tt{numerics.initialize} 
-    are called to update the
-    relevant observable bucket list
-    (used for geodesic script generation), and
-    initialize the observable expectation value list
-    \tt{numerics.vev}.
+    then previously constructed polynomial scripts are cleared
+    and \tt{Build::added_obs} is called to regenerate the
+    observable bucket list and mark the contents of the
+    numerical expectation value array as no longer valid.
     Lastly,
-    the temporary \tt{Obsset}'s
-    \tt{newobs} and \tt{ObsList::inbox} are
+    the temporary \tt{ObsBag}'s
+    \tt{newobs} and \tt{global.obs.inbox} are
     destroyed,
-    \tt{ObsList::obs.approx} is reset to the value
-    of \tt{global.approx},
-    and \tt{ObsList::obs.freeze}
+    the boolean
+    \tt{global.obs.freeze}
     and \tt{Canon::cache.freeze}
-    are set to \tt{true}.
+    are set to \tt{true}, and the boolean
+    \tt{global.obs.approx} is reset to the value
+    of \tt{global.approx},
 
 \item
     \tt{Build::mk_loops}, which loops over target creation orders
@@ -2543,11 +2664,11 @@ File \tt{Build.cpp} includes
     Following this \tt{for_each} loop,
     any newly generated observables of the specified order
     are inserted into the master observable list
-    \tt{ObsList::obs} and any new short observables
+    \tt{global.obs} and any new short observables
     are added to the canonicalization cache.
     This routine, along with the other \tt{mk_*} observable generation
     routines, also updates the value of \tt{nobsG} or \tt{nobsF}
-    in \tt{ObsList::obs} to keep track of the total number
+    in \tt{global.obs} to keep track of the total number
     of gauge and fermion observables.
 
 \item
@@ -2578,80 +2699,12 @@ File \tt{Build.cpp} includes
     observable generation.
 
 \item
-    \tt{Build::mk_Efermions}, which builds \tt{Efermion}
+    \tt{Build::mk_efermions}, which builds \tt{efermion}
     observables using a similar procedure 
     as \tt{mk_fermions}, but looping over target creation orders
     running from half the specified strong-coupling order limit
     up to one less than the strong-coupling order limit,
-    and calling \tt{do_Efermion_bckt} to perform the observable generation.
-
-\item
-    \tt{Build::mk_grad}, which loops over all terms
-    in \tt{global.info().Hterms}, evaluating their
-    gradient with respect to all $T$-even vacuum
-    representation generators
-    (of either gauge or fermi type, depending on the current
-    minimization stage), by calling
-    \tt{commute_poly} for each term and each such generator.
-    Results are stored in \tt{global.info().gradient}.
-
-\item
-    \tt{Build::mk_curv},
-    which loops over all terms
-    in \tt{global.info().Hterms}, evaluating their
-    second variations with all generators
-    in the specified symmetry representation
-    (of either gauge or fermi type, depending on the current
-    minimization stage),
-    by calling \tt{commute_poly} for each term and one generator,
-    and then calling \tt{commute_poly} with that intermediate
-    result and the second generator.
-    Time reversal symmetry implies that the resulting curvature
-    matrix is block-diagonal; this is taken into account.
-    A temporary \tt{ObsList} is used to store the intermediate
-    results of the first commutation.
-    For the vacuum representation,
-    terms resulting from the first commutation may be canonicalized,
-    but not for non-vacuum representations.
-    The resulting curvature matrix expressions
-    are stored in
-    \tt{global.info().curv[global.repnum]}.
-
-\item
-    \tt{Build::mk_lagr},
-    which evaluates the commutator of pairs of generators
-    in the specified symmetry representation
-    (of either gauge or fermi type, depending on the current
-    minimization stage),
-    by calling \tt{commute_gen}.
-    Time reversal symmetry implies that the resulting Lagrange
-    matrix is block off-diagonal; this is taken into account.
-    Results are stored in \tt{global.info().lagr[global.repnum]}.
-    A warning is given if
-    the list of observables does not contain those which result
-    from the commutator of any two generators, based on a presumption
-    that spectrum results are likely unreliable
-    if observable truncation affects the Lagrange bracket itself.
-    (In such cases, suspending highest order generators in
-    spectrum calculations may be appropriate.)
-    To avoid such truncation in the Lagrange bracket,
-    the observable truncation order should be
-    at least four times the maximal generator creation order.
-
-\item
-    \tt{Build::mk_geos}, which evaluates the
-    symbolic geodesic equations for observables
-    of either pure gauge or fermionic type,
-    depending on the minimization stage.
-    To enable efficient multi-threading,
-    the sum over observables is partitioned into
-    multiple buckets, with a \tt{for_each} loop
-    over the list of buckets calling
-    \tt{Build::mk_geo_bkt} for each bucket of observables.
-    As noted above, the setting of the preprocessor
-    symbol \tt{PARALLEL} controls whether a
-    single-threaded or multi-threaded \tt{for_each} loop
-    is used.
+    and calling \tt{do_efermion_bckt} to perform the observable generation.
 
 \item
     \tt{Build::do_Loop_bckt}, which
@@ -2677,7 +2730,7 @@ File \tt{Build.cpp} includes
     a \tt{mutex} lock is acquired, protecting the
     merging of new additions to \tt{Build::newobs} set of
     observables, which will be merged into the
-    master \tt{ObsList::obs} at the end of the observable
+    master \tt{global.obs} at the end of the observable
     generation pass.
 
 \item
@@ -2724,16 +2777,16 @@ File \tt{Build.cpp} includes
     merge new \tt{Eloop}'s back into \tt{Build::newobs}.
 
 \item
-    \tt{Build::do_Efermion_bckt}, which generates
-    new \tt{Efermion} observables starting from a given
+    \tt{Build::do_efermion_bckt}, which generates
+    new \tt{efermion} observables starting from a given
     bucket of initial observables.
     %in an analogous manner as \tt{do_Eloop_bckt}.
-    New \tt{Efermion}'s, of the specified creation
+    New \tt{efermion}'s, of the specified creation
     and strong-coupling orders, are generated by
     commuting an existing
     \tt{Fermion} with a gauge kinetic \tt{EE} operator,
     or by commuting an
-    \tt{Efermion} with a primary \tt{Eloop} \tt{Op} or
+    \tt{efermion} with a primary \tt{Eloop} \tt{Op} or
     primary conjugate momentum \tt{Fermion} \tt{Op}.
     The same \tt{mutex} protected procedure is used to
     merge new \tt{Eloop}'s back into \tt{Build::newobs}.
@@ -2744,17 +2797,33 @@ File \tt{Build.cpp} includes
     time-reversal even generators in the vacuum representation,
     calling \tt{commute_poly} to evaluate the corresponding
     commutators and storing the results in
-    \tt{global.info().geos[bcktnum]}.
+    \tt{global.data().geos[bcktnum]}.
     Following this,
     \tt{check_xorder} is called to test for
     inconsistency in the assignment of each observable's
-    expectation order,
-    and the number of terms of various orders are counted
-    in the newly evaluated geodesic equations and added to
-    the relevant geodesic statistics counters in \tt{global.count()}.
-    Finally, if \tt{global.autosave} is set true, then
+    expectation order.
+    Geodesic polynomial statistics are accumulated
+    in \tt{global.} \tt{info().count.geostats}.
+    Lastly, if \tt{global.autosave} is true, 
     \tt{Save::write_geo_bckt} is called to write the geodesic
     equations for the bucket of observables to disk.
+
+\item
+    \tt{Build::do_polystats}, which first
+    clears the various polynomial statistics counters in
+    \tt{global.info().count} and then
+    recomputes the gradient, curvature, Lagrange bracket
+    and geodesic polynomial statistics.
+    For the geodesic equations, a
+    parallel \tt{for_each} loop calling
+    \tt{do_geostat_bckt} is used.
+
+\item
+    \tt{Build::do_geostat_bckt}, which scans the
+    symbolic geodesic equations for a specified bucket of
+    observables, adding the appropriate counts to
+    the \tt{geostats} member of
+    \tt{global.info().count}.
 
 \item
     \tt{Build::check_xorder}, which examines each term of a
@@ -2769,40 +2838,21 @@ File \tt{Build.cpp} includes
     which is reported.
 
 \item
-    \tt{Build::do_geostats}, which calls
-    \tt{do_geostat_bckt} in a \tt{for_each} loop
-    to reevaluate the geodesic equation statistics,
-    including the number of polynomial terms and their breakdown
-    by monomial order.
+    \tt{Build::clearobs} which, depending on the stage
+    argument, removes either all observables, or all fermion
+    observables, from both \tt{global.obs} and \tt{Canon.cache},
+    and calls \tt{Global::clearpolys} to clear the associated script polynomials.
 
 \item
-    \tt{Build::do_geostat_bckt}, which scans the
-    symbolic geodesic equations for a specified bucket of
-    observables, adding the appropriate counts to
-    the \tt{ngeos}, \tt{geoterms} and \tt{geotermord}
-    elements of \tt{global.count()}.
+    \tt{Build::added_obs}, which 
+    sets one or both \tt{validvev} flags in
+    \tt{global.stageinfo} to false,
+    indicating that all, or just fermion, contents
+    of the numerical expectation value array are no longer valid,
+    closes any open file streams for the stage,
+    and calls \tt{global.mk_bcktlist} to regenerate the
+    observable bucket list.
 
-\end{itemize}
-The file also defines the static variables:
-\begin{itemize}
-\item
-    \tt{int cord}, used to pass the target creation order
-    to the various \tt{do_*_bckt} observable generation routines;
-\item
-    \tt{Obsset newobs}, used to hold a growing set of newly generated
-    observables before their insertion into the master observable
-    list at the end of each observable generation pass;
-\item
-    \tt{nector<Op> primepOps}, used to hold the set of primary
-    conjugate momentum \tt{Op}'s, for use by 
-    \tt{do_Fermion_bckt} and \tt{do_Efermion_bckt};
-\item
-    \tt{std::mutex obsmutex}, used to synchronize additions to
-    \tt{Obsset newobs} from different threads;
-\item
-    \tt{constexpr int single_thread\,=\,1024}, which sets a
-    threshold for when to switch to multi-threaded generation
-    of further observables.
 \end{itemize}
 
 \ttsubsec {Canon.\{h,cpp\}}\label{sec:Canon}
@@ -2842,17 +2892,17 @@ and defines:
     additions are allowed (only during
     single-threaded operation),
     and defines the member functions:
-    \begin{itemize}
+    \begin{itemize}\advance\itemsep -3pt
     \item
 	\tt{purge}, which removes cache entries whose
 	observable index is above a specified limit;
     \item
 	\tt{load}, which loads suitable short members
-	of an \tt{Obsset} of soon-to-be-stored observables
+	of an \tt{ObsBag} of soon-to-be-stored observables
 	into the cache;
     \item
 	\tt{reload}, which loads all suitable short
-	observables from \tt{ObsList::obs} into the cache,
+	observables from \tt{global.obs} into the cache,
     \end{itemize}
     and includes a \tt{friend ostream\& operator<<} declaration
     for printing the cache.
@@ -2909,12 +2959,13 @@ and defines:
 
 File \tt{Canon.cpp} includes
 \tt{Canon.h},
-\tt{Symm.h},
 \tt{Global.h},
-\tt{Gripe.h} and
-\tt{Blab.h},
+\tt{Symm.h},
+\tt{Gripe.h},
+\tt{Blab.h} and
+\tt{<cstring>},
 and defines the functions:
-\begin{itemize}
+\begin{itemize}\advance\itemsep -3pt
 
 \item
     \tt{Obs::canon}, which transforms an observable
@@ -2934,15 +2985,15 @@ and defines the functions:
     of the loop are generated, and
     the canonical form based on lexical ordering is selected.
     If \tt{Canon::cache.freeze} is false, the canonical form is
-    stored in the \tt{ObsList::obs} observable list,
+    stored in the \tt{global.obs} observable list,
     and \tt{Canon::cache} entries are created which map
     all symmetry-equivalent forms of the observable into
-    the correct \tt{ObsList::obs} entry.
+    the correct \tt{global.obs} entry.
     If need be, prior to storing \tt{Obs::factorize}
     is called to determine (and set) the expectation
     order for the short loop.
     (The canonicalization cache is frozen,
-    along with the main \tt{ObsList::obs} list of
+    along with the main \tt{global.obs} list of
     observables, after the observable generation stage.)
     For loop observables longer than \tt{loopchunksize},
     a moving ``window'' of \tt{loopchunksize} is walked around
@@ -2993,6 +3044,17 @@ and defines the functions:
     observable.
 
 \item
+    \tt{Canon::loopchunk} and \tt{Canon::specchunk},
+    which determine if a canonicalization table index represents
+    a valid entry by reconstructing the associated chunk-sized
+    symbol string.
+
+\item
+    \tt{Canon::speccode}, used inside \tt{Obs::canon}
+    to compute the \tt{spectable} index corresponding
+    to a possible starting chunk.
+
+\item
     \tt{Canon::looptblinit}, which initializes
     \tt{Canon::looptable}.
     For every valid sequence of link symbols (or ``chunk'')
@@ -3021,18 +3083,14 @@ and defines the functions:
     generated from initial chunk.
 
 \item
-    \tt{Canon::loopchunk} and \tt{Canon::specchunk},
-    which are used inside the corresponding initialization functions
-    to determine if a given canonicalization table index
-    value corresponds to a valid symbol string.
+    \tt{CanonCache::load}, which scans an \tt{ObsBag} of newly
+    constructed observables, loading any which are sufficiently
+    short into the appropriate canonicalization table.
 
 \item
-    \tt{Canon::speccode}, used inside \tt{Obs::canon}
-    to compute the \tt{spectable} index corresponding
-    to a possible starting chunk.
-
-\item
-    \tt{friend ostream\& operator<<}, for printing a \tt{CanonCache}.
+    \tt{CanonCache::reload}, which scans all of \tt{global.obs},
+    loading any obsrvables which are sufficiently
+    short into the appropriate canonicalization table.
 
 \end{itemize}
 
@@ -3057,15 +3115,16 @@ defines
     \item
 	\tt{commtype}, which returns the \tt{ObsType} resulting
 	from the commutator of an \tt{Op} of any type with an
-	\tt{EEloop} or \tt{Efermion}.
+	\tt{EEloop} or \tt{efermion}.
     \end{itemize}
 \end{itemize}
 
 File \tt{Commute.cpp} includes
+\tt{Theory.h},
 \tt{Commute.h},
 \tt{Global.h},
 \tt{Splice.h},
-\tt{Gripe.h}
+\tt{Gripe.h} and
 \tt{Blab.h},
 and contains the functions which
 evaluate the commutator of generators with observables,
@@ -3073,7 +3132,7 @@ or of pairs of generators.
 These functions (along with those in \tt{Canon.cpp})
 form the most performance-critical heart of the program.
 Functions defined in \tt{Commute.cpp} are:
-\begin{itemize}
+\begin{itemize}\advance\itemsep -3pt
 \item
     \tt{Commute::commute_poly}, which takes as arguments
     references to a coherence group generator (\tt{Gen}),
@@ -3104,7 +3163,7 @@ Functions defined in \tt{Commute.cpp} are:
     (See Ref.~\cite{CSVAII} for an explanation
     of how such terms arise via normal ordering.)
 
-\item,
+\item
     \tt{Commute:do_commute}, which takes as arguments (references to)
     an \tt{Op}, \tt{Obs}, and \tt{PolyMap} for the result,
     plus a \tt{PolyTerm} and associated \tt{ObsList} representing
@@ -3202,7 +3261,7 @@ Functions defined in \tt{Commute.cpp} are:
 
 \item
     \tt{Commute::do_commuteD}, which is called when the \tt{Obs} is
-    an \tt{EEloop} or \tt{Efermion},
+    an \tt{EEloop} or \tt{efermion},
     and handles terms arising when an electric field insertion
     not at the beginning of the \tt{Obs} differentiates
     a link in the generator \tt{Op}.
@@ -3264,7 +3323,7 @@ Header file \tt{Counter.h} includes
 \tt{Poly.h} and
 \tt{<atomic>},
 and defines:
-\begin{itemize}
+\begin{itemize}\advance\itemsep -3pt
 \item
     \tt{inline constexpr int cachelinelen = 128}, which
     is used in the following alignment specification.
@@ -3297,7 +3356,7 @@ and defines:
     while the last two elements hold the number of equations
     and number of terms, respectively, in the associated polynomial scripts.
     The class adds member functions:
-    \begin{itemize}
+    \begin{itemize}\advance\itemsep -3pt
     \item
 	\tt{add}, which takes a \tt{PolyRec} as argument,
 	scans its terms and increments the \tt{PolyStats} counters;
@@ -3333,12 +3392,12 @@ and defines:
 
 Header file \tt{Coupling.h}
 includes \tt{Poly.h} and defines:
-\begin{itemize}
+\begin{itemize}\advance\itemsep -3pt
 \item
     \tt{class Coupling}, which inherits from \tt{char8},
     holding the name of the adjustable coupling constant,
     and adds data members:
-    \begin{itemize}
+    \begin{itemize}\advance\itemsep -3pt
     \item
 	\tt{doub value}, holding the numerical value of the coupling;
     \item
@@ -3349,7 +3408,7 @@ includes \tt{Poly.h} and defines:
 	defined adjustable coupling constants.
     \end{itemize}
     Static member functions are:
-    \begin{itemize}
+    \begin{itemize}\advance\itemsep -3pt
     \item
 	\tt{indx}, taking a possible coupling name as argument
 	(as either \tt{string} or \tt{char8})
@@ -3393,7 +3452,7 @@ includes \tt{Poly.h} and defines:
     represent polynomials in observables with a common
     overall adjustable coefficient.
     Class data members are:
-    \begin{itemize}
+    \begin{itemize}\advance\itemsep -3pt
     \item
 	\tt{Coeff coeff}, the adjsutable coefficient for the term;
     \item
@@ -3406,20 +3465,19 @@ includes \tt{Poly.h} and defines:
     is included for printing an \tt{AdjTerm} vector.
 \end{itemize}
 
-File \tt{Coupling.cpp} includes \tt{Global.h} and defines
-\tt{ostream\& operator<<} for \tt{AdjTerm} vectors.
-If the coupling exponent is non-zero, it outputs the coupling name
-and associated exponent (if not unity), and then prints
-the term's observable polynomial (parenthesized).
+File \tt{Coupling.cpp} includes \tt{Coupling.h} and \tt{Global.h},
+and defines the above-mentioned 
+\tt{Coupling}, \tt{Coeff} and \tt{AdjTerm} member functions,
+as well as \tt{ostream\& operator<<} for \tt{Coeff} and \tt{AdjTerm} vectors.
 
-\ttsubsec {Data.h}\label{sec:Data}
+\ttsubsec {Data.\{h,cpp\}}\label{sec:Data}
 
 Header file \tt{Data.h} includes
 \tt{Types.h},
 \tt{Gripe.h} and
 \tt{<functional>},
 and defines:
-\begin{itemize}
+\begin{itemize}\advance\itemsep -3pt
 \item
     type aliases for
     \tt{unumb}, \tt{uhalf} and \tt{uqutr},
@@ -3573,6 +3631,13 @@ and defines:
     arguemnt is used to implement the public constructor.
 \end{itemize}
 
+File \tt{Data.cpp} includes \tt{Data.h} and \tt{Gen.h},
+and defines the \tt{OpHdr}, \tt{ObsHdr} amd \tt{GenHdr}
+contructors.
+These test the passed \tt{Op}, \tt{Obs} and \tt{Gen}
+arguments to ensure that the capacity of the header bitfields
+are sufficient (and throwing a fatal exception if not).
+
 \ttsubsec {Gen.\{h,cpp\}}\label{sec:Gen}
 
 Header file \tt{Gen.h} includes
@@ -3669,7 +3734,7 @@ and defines:
 	in \ref{sec:gennorm},
     \end{itemize}
     while static class functions are:
-    \begin{itemize}
+    \begin{itemize}\advance\itemsep -3pt
     \item
 	\tt{store}, which stores a symmetry-projected \tt{Gen}
 	in the specified representation entry
@@ -3717,10 +3782,11 @@ and defines:
     is included for printing \tt{Gen}'s.
 \end{itemize}
 
-File \tt{Gen.cpp} includes header files
+File \tt{Gen.cpp} includes the header files
 \tt{Gen.h},
-\tt{Global.h},
 \tt{Commute.h},
+\tt{Global.h},
+\tt{Linalg.h},
 \tt{Rep.h},
 \tt{Gripe.h} and
 \tt{Blab.h}, and defines the
@@ -3796,7 +3862,7 @@ and defines:
     \item
 	\tt{DataRec obs}, which will temporarily hold a
 	serialized version of (the stage specific portion of)
-	\tt{ObsList::obs} during save or load
+	\tt{global.obs} during save or load
 	operations;
     \item
 	\tt{DataArr<NREP> gens}, which during
@@ -4116,11 +4182,12 @@ and defines:
 \end{itemize}
 
 File \tt{Global.cpp} includes \tt{Global.h},
-and defines the member functions
-\tt{dfltfilename},
-\tt{bckt_pos},
+and defines the \tt{Global} class member functions
+\tt{stageinit},
+\tt{close_streams},
+\tt{clearpolys},
 \tt{mk_bcktlist} and
-\tt{clearpolys}
+\tt{bckt_pos},
 described above.
 
 \ttsubsec {Gripe.h}\label{sec:Gripe}
@@ -4128,7 +4195,7 @@ described above.
 Header file \tt{Gripe.h}
 includes \tt{<string>} and
 defines:
-\begin{itemize}
+\begin{itemize}\advance\itemsep -3pt
 \item
     \tt{class BadInput}, which inherits from
     \tt{std::runtime_error} and whose instances
@@ -4191,7 +4258,7 @@ defines:
 Header file \tt{Hash.h} include
 \tt{Types.h}
 and defines:
-\begin{itemize}
+\begin{itemize}\advance\itemsep -3pt
 \item
     type alias
     \tt{hash<Key,Value> = std::unordered_map<Key,Value...>},
@@ -4226,6 +4293,12 @@ and defines:
     for testing equality of \tt{Symm}'s.
 \end{itemize}
 
+File \tt{Hash.cpp} includes the header files
+\tt{Hash.h} and \tt{Symm.h},
+and defines the hashing functions
+\tt{Symmhash::operator()} and
+\tt{Symm_eq::operator()}.
+
 \ttsubsec {Init.\{h,cpp\}}\label{sec:Init}
 
 Header file \tt{Init.h} merely declares the initialization function
@@ -4233,53 +4306,18 @@ Header file \tt{Init.h} merely declares the initialization function
 
 File \tt{Init.cpp} includes the header files
 \tt{Canon.h},
-\tt{Gen.h},
 \tt{Numerics.h},
 \tt{Rep.h} and
-\tt{Blab.h},
-defines the two global data structures:
-\begin{itemize}\itemsep -3pt
-\item
-    \tt{Global global},
-\end{itemize}
-and brings together the definitions of static data
-members of certain classes, in particular:
-\begin{itemize}\advance\itemsep -6pt
-\item
-    \tt{ObsList::obs}, the list of canonicalized observables,
-\item
-    \tt{ObsList::base},
-    the list of basic (non-canonicalized) observables,
-\item
-    \tt{ObsList::redu},
-    the list of observables appearing in generator reductions,
-\item
-    \tt{Proj::list},
-    the list of symmetry projectors,
-\item
-    \tt{Symm::list},
-    the indexed list of symmetry transformations,
-\item
-    \tt{Rep::list},
-    the indexed list of irreducible representation projector rows,
-\item
-    \tt{Coupling::list},
-    the list of adjustable couplings,
-\item
-    \tt{Symm::trans2indx},
-    the symmetry transformation to symmetry index map.
-\end{itemize}
-
-Finally, this file defines one function
+\tt{Blab.h}, and
+defines one function
 \tt{initialize} which
 calls various class-specific initialization routines, namely:
 \begin{itemize}\advance\itemsep -6pt
 \item
     \tt{Global::resetblab}, which sets initial verbosity levels;
 \item
-    \tt{Theory::theoryinit}, which loads the theory name
-    in the default directory names for output files
-    and prints the selected theory name and program version;
+    \tt{Theory::theoryinit},
+    which prints the selected theory name and program version;
 \item
     \tt{Symm::symminit}, which initializes lattice symmetry data;
 \item
@@ -4291,18 +4329,17 @@ calls various class-specific initialization routines, namely:
     \tt{Canon::spectblinit},
     which initializes the non-loop canonicalization table;
 \item
-    \tt{ObsList::base.obsinit}, which initializes the basic
+    \tt{global.baseobs.obsinit}, which initializes the basic
     observable list;
 \item
     \tt{Theory::theorydefn}, which defines the Hamiltonian
     or free energy of the theory (selected by the value of
     the Makefile defined variable \tt{THY});
 \item
-    \tt{Gen::geninit}, which defines initial sets of generators.
+    \tt{OpList::opinit}, which defines initial sets of operators.
 \end{itemize}
-The initial values of
-\tt{global.stage} and
-\tt{numerics.rk} are also assigned.
+Finally, \tt{numerics.rk} is initialized with the
+default Runge-Kutta ODE method.
 The ordering of some of these initializations is critical,
 which is why the these static initializations
 are bought together in this one function.
@@ -4313,7 +4350,7 @@ Header file \tt{Linalg.h} includes
 \tt{Types.h} and
 \tt{<armadillo>},
 and contains:
-\begin{itemize}
+\begin{itemize}\advance\itemsep -3pt
 \item
     type alias \tt{Uvec = arma::Col<uword>},
     for submatrix view index vectors;
@@ -4404,8 +4441,6 @@ and defines:
     \item
 	\tt{reserve}, reserving space for a specified numbers
 	of entries in both the base \tt{vector} and the indexing \tt{map}.
-    \item
-
     \end{itemize}
 
 \end{itemize}
@@ -4430,11 +4465,83 @@ Header file \tt{Main.h} includes
     nicely memory size;
 \end{itemize}
 and declares:
-\begin{itemize}\advance\itemsep -3pt
+\begin{itemize}\advance\itemsep -6pt
 \item
     \tt{quit}, which terminates the program;
 \item
     \tt{sig_catch}, the signal catcher function of interrupts.
+\end{itemize}
+
+File \tt{Main.cpp} includes the header files
+\tt{Main.h},
+\tt{Global.h},
+\tt{Init.h},
+\tt{Parse.h},
+\tt{Save.h},
+\tt{OS.h},
+\tt{<filesystem>},
+\tt{<csignal>},
+\tt{<getopt>} and
+\tt{<unistd>},
+and
+defines the routines:
+\begin{itemize}\advance\itemsep -3pt
+\item
+    \tt{process_flags}, which handles command line flags.
+    A \tt{-f} flag enables one to override or change an
+    initial start-up file of commands which,
+    by default, is \tt{./.gordion};
+\item
+    \tt{sig_catch}, which is called upon
+    receipt of a \tt{SIG_INT} interrupt signal.
+    and sets \tt{global.interrupt} to true
+    and, if \tt{Parse::read_input} is awaiting
+    input, directly calls \tt{quit}.
+
+\item
+    \tt{quit} which, 
+    if \tt{timing} is set to \tt{true} and the elapsed time is
+    greater than 10 milliseconds,
+    reports the total wall clock time elapsed,
+    cpu time used (by all threads),
+    maxumum memory used, and total system memory.
+    And then calls \tt{exit} to terminate the program.
+
+\item
+    \tt{main}, which:
+    \begin{itemize}\advance\itemsep -3pt
+    \item
+	Installs the signal catcher \tt{sig_catch} for \tt{SIGINT} interrupts;
+    \item
+	Calls \tt{initialize} for global variable initialization;
+    \item
+	Calls \tt{process_flags} to interpret
+	command line flags;
+    \item
+	Optoinally calls \tt{Save::load_save} to load
+	any \textit{sys-info} or \textit{vev-data} files given
+	on the command line;
+    \item
+	Calls \tt{Parse::read_input} to process
+	commands in a command input file specified with
+	a \tt{-f} command line flag, or if not in the
+	default startup file \tt{.gordion};
+    \item
+	Calls \tt{Parse::read_input} to process
+	commands read from standard input;
+    \item
+	Calls \tt{quit} to exit.
+    \end{itemize}
+
+\end{itemize}
+This file also defines and uses the static variables:
+\begin{itemize}\advance\itemsep -3pt
+\item
+    \tt{starttime}, which records the program start time;
+\item
+    \tt{dotfile}, which records the default startup file name;
+\item
+    \tt{infile}, which holds the initial command input file name.
 \end{itemize}
 
 \ttsubsec {Numerics.\{h,cpp\}}\label{sec:Numerics}
@@ -4487,7 +4594,7 @@ and defines:
 	Hamiltonian (or free energy) minimum;
     \item
 	\tt{Rvec vev}, for numerical
-	expectation values of \tt{ObsList::obs} observables;
+	expectation values of \tt{global.obs} observables;
     \item
 	\tt{Rvec dvev}, for derivatives of these
 	expectation values in the direction \tt{delta};
@@ -4608,7 +4715,7 @@ and defines:
 	calls \tt{eval_delta} to predict the minimum location $\delta$
 	then calls \tt{Numerics::do_dvev} to evaluate numerically
 	the symbolic geodesic equation, in the direction $\delta$,
-	for each observable in \tt{ObsList::obs} of the relevant
+	for each observable in \tt{global.obs} of the relevant
 	type (gauge or fermi), depending on \tt{global.stage},
 	with results stored in \tt{numerics.dvev}.
 	Finally, the routine optionally prints a specified subset of
@@ -4731,10 +4838,10 @@ and defines:
 	(with the first element
 	corresponding to the identity loop then reset to unity).
 	For the fermion stage
-	the last \tt{ObsList::obs.nobsF} elements of
+	the last \tt{global.obs.nobsF} elements of
 	\tt{numerics.vev} are zeroed
 	after which entries in
-	\tt{ObsList::obs.fermiinit} are used to
+	\tt{global.obs.fermiinit} are used to
 	set the numerical value of each indicated closed \tt{Fermion}
 	bilinear equal to the value of the corresponding \tt{Loop}
 	times the uncorrelated fermion condensate
@@ -4893,14 +5000,16 @@ and defines:
 
 File \tt{Numerics.cpp} includes
 \tt{Numerics.h},
+\tt{Build.h},
 \tt{Data.h},
-\tt{Gen.h},
 \tt{Global.h},
+\tt{OS.h},
+\tt{Parallel.h},
 \tt{Rep.h},
-\tt{Print.h},
 \tt{Save.h},
 \tt{Blab.h} and
-\tt{Gripe.h}, and defines the above functions of class \tt{Numerics}.
+\tt{Gripe.h},
+and defines the above functions of class \tt{Numerics}.
 
 \ttsubsec {OS.h}\label{sec:OS}
 
@@ -5014,11 +5123,11 @@ and defines:
     \item
     \tt{known_xord}, convenience function signaling a valid \tt{xorder};
     \item
-    \tt{bilinear}, convenience function signaling a \tt{Fermion} or \tt{Efermion} observable;
+    \tt{bilinear}, convenience function signaling a \tt{Fermion} or \tt{efermion} observable;
     \item
     \tt{EorEEloop}, convenience function signaling an \tt{Eloop} or \tt{EEloop} observable;
     \item
-    \tt{midEtype}, convenience function signaling an \tt{EEloop} or \tt{Efermion} which may
+    \tt{midEtype}, convenience function signaling an \tt{EEloop} or \tt{efermion} which may
     contain a \tt{midE} insertion;
     \item
     \tt{staggered}, convenience function signaling a staggered fermion bilinear
@@ -5170,11 +5279,11 @@ and defines:
 	of \tt{ObsList::freeze};
     \item
 	\tt{freezeif}, which tests if the \tt{ObsList} instance is
-	\tt{ObsList::obs} and if so sets \tt{ObsList::freeze} to true,
+	\tt{global.obs} and if so sets \tt{ObsList::freeze} to true,
 	returning its previous value;
     \item
 	\tt{refreezeif}, which tests if the \tt{ObsList} instance is
-	\tt{ObsList::obs} and if so sets \tt{ObsList::freeze} to the
+	\tt{global.obs} and if so sets \tt{ObsList::freeze} to the
 	supplied value;
     \item
 	\tt{assess}, which encodes the logic determining whether an observable
@@ -5196,7 +5305,7 @@ and defines:
 	\tt{find}, which finds an observable with the specified \tt{Str} if
 	present in the list, returning the observable's index
 	or \tt{UINT_MAX} for failure.
-	If the \tt{ObsList} instance is \tt{ObsList::obs} and
+	If the \tt{ObsList} instance is \tt{global.obs} and
 	\tt{ObsList::inbox} is non-empty, then
 	the inbox is also searched with a return of \tt{UINT_MAX-1}
 	signaling the observable is in the inbox, but not yet
@@ -5206,7 +5315,7 @@ and defines:
 	populates \tt{global.obs.fermiinit}.
 	Each element of this vector is a pair
 	of unsigned integers
-	which serve to map the \tt{ObsList::obs} index
+	which serve to map the \tt{global.obs} index
 	of a \tt{Fermion} observable having coincident endpoints
 	to the index of the
 	corresponding \tt{Loop} observable.
@@ -5254,15 +5363,27 @@ File \tt{Obs.cpp} includes
 \tt{Global.h},
 \tt{Numerics.h},
 \tt{Op.h},
+\tt{Save.h},
 \tt{Symm.h},
-\tt{Stats.h},
-\tt{Gripe.h} and
-\tt{Blab.h}, and defines
-above mentioned member functions,
-other than those indicated as residing
-in \tt{Canon.cpp} or \tt{Assess.cpp},
-along with the \tt{thread_local} variables
-\tt{ObsList::inbox} and \tt{ObsList::freeze}.
+\tt{Gripe.h},
+\tt{Blab.h} and
+\tt{<regex>},
+and defines
+the above mentioned member functions,
+other than
+\tt{Obs::canon} which resides 
+in \tt{Canon.cpp}
+and the observable assessment related routines
+\tt{ObsList::assess},
+\tt{Obs::classify},
+\tt{Obs::factorize},
+\tt{Obs::reduce},
+\tt{Obs::approximate},
+\tt{Obs::sitelist},
+\tt{Obs::u1bound},
+\tt{Obs::noEbound},
+all of which reside
+in \tt{Assess.cpp}.
 
 \ttsubsec {Ode.\{h,cpp\}}\label{sec:Ode}
 
@@ -5315,16 +5436,16 @@ and defines:
     The class constructor takes as arguments function pointers to the
     \tt{rhs} and \tt{norm} functions, along with settings for
     \tt{tolerance}, \tt{maxstep}, and integration method \tt{RKdef}.
-
-    File \tt{Ode.cpp} includes \tt{Ode.h} and defines the
-    \tt{Ode::integrate} member function.
-    Static \tt{Numvec} buffers are used for derivative evaluations,
-    trial function values, and the error estimate vector.
-    The adaptive step size scheme is essentially that of
-    Ref.~\cite{NumRecipe}, generalized to RK schemes of variable order.
-    Both FSAL (``First Same As Last'') and non-FSAL schemes are supported.
-
 \end{itemize}
+
+File \tt{Ode.cpp} includes \tt{Ode.h} and defines the
+\tt{Ode::integrate} member function.
+Within this routine
+static \tt{Rvec} buffers are used to hold derivative evaluations,
+trial function values, and the error estimate vector.
+The adaptive step size scheme is essentially that of
+Ref.~\cite{NumRecipe}, generalized to RK schemes of variable order.
+Both FSAL (``First Same As Last'') and non-FSAL schemes are supported.
 
 \ttsubsec {Op.\{h,cpp\}}\label{sec:Op}
 
@@ -5467,8 +5588,11 @@ and defines:
 File \tt{Op.cpp} includes
 \tt{Op.h},
 \tt{Commute.cpp},
-\tt{Global.h} and
-\tt{Gripe.h}, and defines the above mentioned class functions.
+\tt{Global.h},
+\tt{Gripe.h},
+\tt{<numeric>} and
+\tt{<regex>},
+and defines the above mentioned class functions.
 
 \ttsubsec {Parallel.\{h,cpp\}}\label{sec:Parallel}
 
@@ -5537,17 +5661,19 @@ and defines:
     \end{itemize}
 \end{itemize}
 
-File \tt{Parse.cpp} includes
-headers \tt{Parse.h},
+File \tt{Parse.cpp} includes headers
+\tt{Parse.h},
 \tt{Build.h},
 \tt{Commute.h},
+\tt{Main.h},
 \tt{Numerics.h},
 \tt{Print.h},
 \tt{Rep.h},
 \tt{Save.h},
 \tt{Test.h},
-\tt{Blab.h} and
-\tt{Gripe.h},
+\tt{Blab.h},
+\tt{Gripe.h} and
+\tt{<regex>},
 and defines the functions performing
 the main input command loop, subsequent parsing of input lines.
 Specifically:
@@ -5560,22 +5686,6 @@ Specifically:
     and then calls \tt{parse} to process the input line.
     Versions taking both l-value and r-value references
     to the input \tt{std::istream} are defined.
-
-\item
-    \tt{Parse::sig_catch}, which is called upon
-    receipt of a \tt{SIG_INT} interrupt signal.
-    and sets \tt{global.interrupt} to true
-    and, if \tt{Parse::read_input} is awaiting
-    input, directly calls \tt{Parse::quit}.
-
-\item
-    \tt{Parse::quit} which, for parallel execution,
-    first calls \tt{tbb:finalize} to wait for all
-    worker threads to complete and then,
-    if \tt{timing} is set to \tt{true} and the elapsed time is
-    greater than 10 seconds,
-    prints the total (wall clock) time elapsed,
-    and finally calls \tt{exit} to terminate the program.
 
 \item
     \tt{Parse::parse_line}, which
@@ -5617,18 +5727,18 @@ Specifically:
 \item
     \tt{Parse::parse_load}, which interprets a
     \textit{load [filename]} command
-    to load a binary save file (either a sys info
-    or a vev data file).
+    to load a binary save file (either a \textit{sys-info}
+    or a \textit{vev-data} file).
 
 \item
     \tt{Parse::parse_save}, which interprets a
     \textit{save [filename]} command to write
-    either a binary sys info file containing information on
+    either a binary \textit{sys-info} file containing information on
     all defined observables, operators, and generators,
     the polynomial scripts defining the
     gradient, curvature, Lagrange bracket
     and geodesic equations,
-    or else write or append to a binary vev data file records
+    or else write or append to a binary \textit{vev-data} file records
     recording numerical observable expectation values
     along with adjustable coupling constant values.
 
@@ -5641,22 +5751,29 @@ Specifically:
     in the Hamiltonian (or free energy),
     set the ode and minimization error tolerances,
     select a Runge-Kutta method,
-    specify the numerical output or save data file names
-    and associated directories,,
-    set the limit on observable expectation values to be
-    written to the output data file,
-    set various global booleans including
-    \tt{dots},
-    \tt{echo},
-    \tt{timing},
-    \tt{approx},
-    \tt{autosave},
-    \tt{Gen::autoToddgens}
+    specify the base save directory for
+    \textit{sys-info} and \tt{vev-data} files and
+    the base MMA directory for \tt{.m} results files,
+    specify which observable expectation values should be
+    written to results files,
+    set verbosity levels for functions in a particular
+    source file,
+    and set various boolean control flags including
+    \tt{Save::autosave},
+    \tt{Gen::autoEgens},
     \tt{Obs::check},
-    or set verbosity levels for functions in a particular
-    source file.
-    One place where abbreviated matching is not
-    allowed is when entering the file name (without extension)
+    \tt{Str::dots},
+    \tt{echo},
+    \tt{Gen::gennorm},
+    \tt{global.geoswap},
+    \tt{global.obsswap},
+    \tt{numerics.symcurv},
+    \tt{timing},
+    \tt{global.xtraobs},
+    As noted earlier, abbrevaited matching is used
+    for all commands and command arguments, with the
+    exceptions of representation names and
+    source file names (without extension)
     in a verbosity setting command.
 
 \item
@@ -5668,8 +5785,7 @@ Specifically:
     the max thread limit,
     all verbosity levels,
     the ode or minimization error tolerances,
-    the Runge-Kutta method,
-    the output data file, and
+    the Runge-Kutta method, and
     the numerics data structures (including
     observable expectation values).
 
@@ -5712,15 +5828,14 @@ Specifically:
     or activate a suspended generator or generator group.
 
 \item
-    \tt{Parse::parse_add}, which interprets an
-    \textit {add generator} command to define
-    additional generators.
-    This deprecated function may be removed at some point.
-
-\item
     \tt{Parse::parse_print}, which interprets a wide variety
     of \textit{print} commands, calling the various
     printing functions in \tt{Print.cpp} detailed below.
+
+\item
+    \tt{Parse::purge}, which triggers a call to \tt{global.obs.ondisk},
+    swapping the master observable information to disk,
+    and sets \tt{global.obsswap} to \tt{true}.
 
 \item
     \tt{Parse::parse_test}, which interprets a \textit{test} command and,
@@ -5742,46 +5857,32 @@ Specifically:
     \item
 	\tt{canon}, to canonicalize a given observable;
     \item
+	\tt{classify}, to classify an observable's expectation order;
+    \item
+	\tt{commute}, to evaluate the commutator of an indicated generator and observable;
+    \item
 	\tt{compose}, to compose two symmetry transformations;
+    \item
+	\tt{do_inner}, to evaluate the ``inner commutator'' of an \tt{Eloop}
+	observable;
     \item
 	\tt{transform}, to apply a symmetry transformation to a given observable;
     \item
 	\tt{u1bound}, to evaluate the U(1) flux bound on an observable's expectation order;
     \item
 	\tt{noEbound}, to evaluate the electric field removal bound on an
-	observable's expectation order;
-    \item
-	\tt{classify}, to classify an observable's expectation order;
-    \item
-	\tt{commute}, to evaluate the commutator of an indicated generator and observable;
-    \item
-	\tt{do_inner}, to evaluate the ``inner commutator'' of an \tt{Eloop}
-	observable.
+	observable's expectation order.
     \end{itemize}
     This functionality is present for debugging purposes, not normal use.
+
 \item
     \tt{Parse::parse_help}, which prints a command summary
-    in response to either \textit{help} or \textit{?}.
+    in response to \textit{help} or \textit{?}.
 
 \end{itemize}
-This file also defines and uses the static variables:
-\begin{itemize}\advance\itemsep -5pt
-\item
-    \tt{bool echo}, which controls whether command input lines are echoed to
-    \tt{std::cout};
-\item
-    \tt{bool timing}, which controls whether to report the time taken by
-    each command (if greater than 10 milliseconds).
-\item
-    \tt{bool awaiting}, which lets the interrupt handler know
-    when the program is awaiting input;
-\item
-    \tt{std::chrono::timepoint starttime}, which records
-    the program start time.
-\item
-    \tt{ostream myout}, which holds a copy of the initial
-    \tt{std::cout} output buffer;
-\end{itemize}
+This file also defines and uses the static variable
+\tt{bool echo} to indicate if command input lines should be echoed to
+\tt{std::cout}.
 
 \ttsubsec {Poly.\{h,cpp\}}\label{sec:Poly}
 
@@ -6016,16 +6117,22 @@ and defines:
 \end{itemize}
 
 File \tt{Poly.cpp} includes
-\tt{Poly.h} and
-\tt{Gen.h},
+\tt{Poly.h},
+\tt{Gen.h}, and
+\tt{Global.h},
 and defines the above functions 
 including
-\tt{Polyhash::operator()},
 \tt{PolyTerm::operator*},
 \tt{PolyMap::add},
+\tt{PolyMap::add_gen} and
+\tt{PolyRec::add},
 the \tt{ObsPoly} constructors and member functions,
-and the \tt{operator<<} functions for \tt{ObsPoly},
-\tt{PolyMap} and \tt{Poly} objects.
+and the \tt{operator<<} printing functions for
+\tt{PolyIndx},
+\tt{PolyTerm},
+\tt{ObsPoly},
+\tt{PolyMap} and
+\tt{PolyElem} objects.
 
 \ttsubsec {Print.\{h,cpp\}}\label{sec:Print}
 
@@ -6053,17 +6160,20 @@ File \tt{Print.cpp} includes
 \tt{Gen.h},
 \tt{Numerics.h},
 \tt{Rep.h},
-\tt{Save.h} and
+\tt{Save.h},
 \tt{Blab.h},
-and defines a long list of printing functions
-(all members of \tt{namespace Print}):
-\begin{itemize}
+\tt{<locale>},
+\tt{<cstudio>} and
+\tt{<regex>},
+and defines a long list of functions within
+\tt{namespace Print}:
+\begin{itemize}\advance\itemsep -3pt
 \item
     \tt{Print::coeffprt}, for nicely printing coefficients of
     \tt{Poly}'s or other linear combinations;
 \item
     \tt{Print::print_obs}, which prints one or more observables in
-    the current canonicalized observable list \tt{ObsList::obs}.
+    the current canonicalized observable list \tt{global.obs}.
     Differing overloads will print
     one observable (by giving its number in the list or
     typing its symbol string),
@@ -6072,25 +6182,13 @@ and defines a long list of printing functions
 
 \item
     \tt{Print::print_obs_select}, which prints all observables
-    in \tt{ObsList::obs} having specified creation and expectation orders
+    in \tt{global.obs} having specified creation and expectation orders
     and optionally a specified observable type;
-
-\item
-    \tt{Print::print_base}, which prints the contents of the
-    non-canonicalized basic observable list \tt{ObsList::base};
 
 \item
     \tt{Print::print_op}, which has several overloads to print all,
     a range, or one operator from the list of defined operators,
     \tt{global.info().ops};
-
-\item
-    \tt{Print::print_primary}, which prints the subset of primary \tt{Op}'s;
-
-\item
-    \tt{Print::print_fermiinit}, which prints \tt{ObsList::fermiinit},
-    holding the mapping between ``closed'' fermion bilinears and Wilson loops,
-    used for fermion expectation value initialization;
 
 \item
     \tt{Print::print_gen}, which will print one, or all, defined generators
@@ -6117,16 +6215,18 @@ and defines a long list of printing functions
     used in canonicalization, \tt{Canon::symmset};
 
 \item
+    \tt{Print::print_theory}, which prints the class of theory
+    for the running compilation,
+    along with lattice size if any dimensions are compactified;
+
+\item
     \tt{Print::print_couplings}, which prints names and values of all adjustable
     coupling constants stored in \tt{Coupling::list};
 
 \item
-    \tt{Print::print_hamiltonian}, which prints (for Hamiltonian theories)
-    the current active Hamiltonian, namely \tt{global.info().Hterms};
-
-\item
-    \tt{Print::print_freeenergy}, which prints (for Euclidean theories)
-    the current active free energy, namely \tt{global.info().Hterms};
+    \tt{Print::print_ham_or_free}, which prints
+    the current active Hamiltonian or free energy,
+    namely \tt{global.info().Hterms};
 
 \item
     \tt{Print::print_grad}, with overloads which will print all,
@@ -6167,30 +6267,53 @@ and defines a long list of printing functions
     \tt{global.data().geos};
 
 \item
-    \tt{Print::print_cache}, which prints all entries in \tt{Canon::cache};
+    \tt{Print::print_base}, which prints the contents of the
+    non-canonicalized basic observable list \tt{ObsList::base};
 
 \item
-    \tt{Print::print_sysindex}, which prints a table of \tt{RecIndx}'s
-    in \tt{global.sysindex};
+    \tt{Print::print_bcktlist}, which prints the contents of
+    \tt{global.info().bckt},
+    the observable bucket list for the current stage;
 
 \item
-    \tt{Print::print_vevindex}, which prints a list of
-    coupling constant values and expectation value sets
-    contained in a currently open vev data file;
+    \tt{Print::print_blab}, which prints the list of verbosity levels,
+    \tt{Blab::blablevel};
 
 \item
-    \tt{Print::print_theory}, which prints the class of theory
-    for the running compilation,
-    along with lattice size if any dimensions are compactified;
+    \tt{Print::print_canon}, which prints all entries in \tt{Canon::cache};
 
 \item
-    \tt{Print::print_version}, which prints the version number
-    of the running program.
+    \tt{Print::print_fermiinit}, which prints \tt{ObsList::fermiinit},
+    holding the mapping between ``closed'' fermion bilinears and Wilson loops,
+    used for fermion expectation value initialization;
+
+\item
+    \tt{Print::print_obsstats}, which prints a table of counts of defined
+    observables classified according to type, creation order, and expectation order;
+
+\item
+    \tt{Print::print_polystats}, which prints the number of
+    non-vanishing equations, terms in those equations,
+    and the breakdown by monomial order of those terms
+    for the gradient, curvature, Lagrange bracket and geodesic equation
+    polynomial scripts;
+
+\item
+    \tt{Print::print_primary}, which prints the subset of primary \tt{Op}'s;
 
 \item
     \tt{Print::print_rkmethods}, which prints the names of known
     Runge-Kutta integration methods in \tt{REdef::list},
     and reports the currently selected method;
+
+\item
+    \tt{Print::print_stage}, which reports the current minimization stage;
+
+\item
+    \tt{Print::print_state}, which prints various global control variables,
+    including theory class, active representation and minimization stage,
+    maximum observable creation and strong-coupling orders, etc.,
+    as well as current verbosity levels.
 
 \item
     \tt{Print::print_stats}, which prints a variety of statistics
@@ -6202,29 +6325,17 @@ and defines a long list of printing functions
     canonicalization cache performance, etc.;
 
 \item
-    \tt{Print::print_state}, which prints various global control variables,
-    including theory class, active representation and minimization stage,
-    maximum observable creation and strong-coupling orders, etc.,
-    as well as current verbosity levels.
+    \tt{Print::print_sysindex}, which prints a table of \tt{RecIndx}'s
+    in \tt{global.sysindex};
 
 \item
-    \tt{Print::print_blab}, which prints the list of verbosity levels,
-    \tt{Blab::blablevel};
+    \tt{Print::print_version}, which prints the version number
+    of the running program.
 
 \item
-    \tt{Print::print_bcktlist}, which prints the contents of
-    \tt{global.info().bckt},
-    the observable bucket list for the current stage;
-
-\item
-    \tt{Print::print_obsstats}, which prints a table of counts of defined
-    observables classified according to type, creation order, and expectation order;
-
-\item
-    \tt{Print::print_geostats}, which prints the number of
-    non-vanishing geodesic equations,
-    the number of terms in those equations,
-    and the breakdown by monomial order of those terms.
+    \tt{Print::print_vevindex}, which prints a list of
+    coupling constant values and expectation value sets
+    contained in a currently open \textit{vev-data} file;
 
 \end{itemize}
 
@@ -6350,7 +6461,10 @@ and defines:
 
 \end{itemize}
 
-File \tt{Rep.cpp} includes \tt{Rep.h} and \tt{Gripe.h},
+File \tt{Rep.cpp} includes
+\tt{Rep.h},
+\tt{Gripe.h} and
+\tt{<numeric>},
 and contains definitions of the above
 \tt{Proj} and \tt{Rep} member functions,
 and the \tt{ostream\& operator<<} definitions for
@@ -6456,7 +6570,8 @@ the file \tt{RK.cpp}.
 \end{itemize}
 
 File \tt{RK.cpp} includes \tt{RK.h}
-and \tt{<limits>} and provides
+and \tt{<limits>},
+and provides
 the definitions of particular Runge-Kutta schemes,
 all of which are coded as \tt{constexpr} definitions.
 The currently defined RK methods are the following
@@ -6544,57 +6659,151 @@ and defines
     \end{itemize}
 \end{itemize}
 
-File \tt{Save.cpp}
-includes the header files
+File \tt{Save.cpp} includes the header files
 \tt{Save.h},
 \tt{Canon.h},
 \tt{Gen.h},
 \tt{Numerics.h},
+\tt{OS.h},
 \tt{Rep.h},
-\tt{Blab.h} and
-\tt{Gripe.h}, and defines:
+\tt{Blab.h},
+\tt{Gripe.h},
+\tt{<cstring>},
+\tt{<filesystem>} and
+\tt{<mutex>},
+and defines:
 \begin{itemize}
 \item
-    \tt{static constexpr int rhdrsiz}, as shorthand
-    for \tt{sizeof (RecHdr)};
+    \tt{static Save::FileHdr filehdr},
+    for passing the file header of an open
+    \textit{sys-info} or \textit{vev-data}
+    file between namespace \tt{Save} functions;
 \item
-    \tt{static\,symb\,symbbuf[rhdrsiz]}, a \tt{RecHdr}-sized
-    \tt{symb} array defined with \tt{alignas (rhdrsiz)} and
-    used by \tt{Save::write_obs} and \tt{Save::write_op}
+    \tt{static constexpr int elemsiz}, as shorthand
+    for \tt{sizeof (ELement)};
+\item
+    \tt{static union Buffer buffer}, containing members
+    \tt{array<symb,elemsiz> byte} and
+    \tt{Element elem},
+    and used by \tt{Save::write_obs} and \tt{Save::write_op}
     to transfer trailing portions of \tt{Obs} or \tt{Op}
     symbol strings to a \tt{DataRec} record;
-
+\end{itemize}
+and all the namespace \tt{Save} functions:
+\begin{itemize}
 \item
-    \tt{Save::save_sys}, which takes as argument a sys info file name,
-    strips off any directory portion (redefining \tt{global.savedir}),
+    \tt{Save::save_sys},
+    which calls \tt{Save::mk_filename} and
+    \tt{theory.addsubdir} to construct a
+    \textit{sys-info} file pathname,
     attempts to open the file for writing in binary mode
     and, on success, calls the following \tt{Save::write_*} routines
-    starting with \tt{write_header} and ending with \tt{write_sysindex}.
-    If the theory contains fermions, separate sets of the
-    intervening data records
-    are written for each minimization stage;
+    starting with \tt{Save::write_header} and ending with \tt{Save::write_sysindex}.
 
 \item
-    \tt{Save::save_vev}, which takes as argument a vev data file name,
-    strips off any directory portion (redefining \tt{global.savedir}),
-    attempts to open the file for I/O in binary append mode
+    \tt{Save::load_save}, which takes as arguments a save file name
+    and data set index (default $-1$),
+    calls \tt{Save::find_file} to find and open the file,
+    and on success calls \tt{Save::read_header} to determine
+    if the supplied file is a \textit{sys-info} or \textit{vev-data} file.
+    For \textit{sys-info} files, the following \tt{Save::read_*} routines
+    are called starting with \tt{Save::read_sysindex}
+    and ending with \tt{Save::read_geos}.
+    For \textit{vev-data} files,
+    \tt{Save::load_vev} is called 
+    with the supplied data set index passed as argument;
+
+\item
+    \tt{Save::save_vev}, 
+    which calls \tt{Save::mk_filename} and
+    \tt{theory.addsubdir} to construct a
+    \textit{vev-data} file pathname,
+    attempts to open the file for binary I/O
+    with a page-aligned stream buffer
     and, on success, calls
-    \tt{read_header} for a pre-existing file to validate the
+    \tt{Save::read_header} for a pre-existing file to validate the
     file header,
-    or \tt{write_header} for a newly created vev data file,
-    and then calls \tt{Save::write_coup} and \tt{write_vev} to append
-    a coupling+vev data set to the file.
+    or \tt{Save::write_vevhead} for a newly created \textit{vev-data} file,
+    and then calls \tt{Save::write_coup} and \tt{Save::write_vev} to append
+    a coupling+\textit{vev-data} set to the file.
 
 \item
-    \tt{Save::write_header},
-    which writes a \tt{FileHdr} instance containing 
-    \tt{theory.name}, \tt{global.version}, and supplied values of
-    the number of coupling constants and number of vev's
-    to the open sys info or vev data file;
+    \tt{Save::load_vev}, which takes a data set index
+    as argument and calls the functions
+    \tt{Save::read_coup} and \tt{Save::read_vev} to load the
+    specified data set from an open \textit{vev-data} file.
+    A set index of $-1$ indicates the final data set in the file.
+
+\item
+    \tt{Save::find_file},
+    which takes a takes a base directory and file name as arguments
+    and attempts to locate the file by calling
+    \tt{std::filesystem::exists} first
+    with just the supplied file name, if it contains a directory portion,
+    then with the base directory prepended,
+    then with the base directory and theory and stage specific subdirectory prepended,
+    and finally with the opposite stage subdirectory prepended,
+    returning either the first successful pathname or an empty string;
+
+\item
+    \tt{Save::mk_filename},
+    which constructs a data file name consisting of the theory name
+    or parent theory name (depending on minimization stage),
+    stage-specific portions supplied by \tt{Save::stageabbrev},
+    a possible indication of observable approximation in use,
+    and a supplied extension;
+
+\item
+    \tt{Save::stageabbrev},
+    which returns a string indicating the maxumum generator and
+    observable order for the current stage supplemented with
+    (for all but \tt{.m} files) a two letter encoding of the
+    cumulative hash values of the stage-specific observable sets.
+    The latter is designed to make evident which combinations
+    of \textit{sys-info} and \tt{vev-data} files are compatible.
+
+\item
+    \tt{Save::write_syshead},
+    which constructs and writes a \tt{FileHdr} instance containing 
+    the theory name (or parent theory name), program version,
+    observable set hash codes and maximum observable order.
+    to an open \textit{sys-info} file;
+
+\item
+    \tt{Save::write_vevhead},
+    which constructs and writes a \tt{FileHdr} instance containing 
+    the theory name (or parent theory name), program version,
+    observable set hash codes and number of coupling constants
+    and observable expectation values
+    to an open \textit{vev-data} file;
+
+\item
+    \tt{Save::read_header}, which reads the
+    \tt{FileHdr} stored at the beginning of
+    \textit{sys-info} and \textit{vev-data} files,
+    and compares the contained theory name to \tt{theory.name}
+    and \tt{theory.parent()},
+    validates the number of couplings and vev's
+    for \textit{vev-data} files and
+    the observable set hash codes
+    (for all but an initially loaded YM \textit{sys-info} file),
+    raising an exception if any of this information is
+    incompatible with the running program;
+
+\item
+    \tt{Save::write_sysindex}, which appends
+    the contents of \tt{global.info().sysindex}
+    to an open \textit{sys-info} file;
+
+\item
+    \tt{Save::read_sysindex}, which reads
+    \tt{sizeof global.info()sysindex} bytes from the end of a
+    \textit{sys-info} file
+    into \tt{global.info().sysindex};
 
 \item
     \tt{Save::write_op}, which steps through the \tt{Op}'s of 
-    \tt{global.info(stage).ops}, copying their metadata
+    \tt{global.info().ops}, copying their metadata
     to a \tt{OpHdr} and then appending that \tt{OpHdr} followed
     by the \tt{Str} defining the \tt{Op} to
     \tt{global.data().op}.
@@ -6602,12 +6811,24 @@ includes the header files
     and number of stored \tt{Op}'s are recorded in
     \tt{global.data().op.entry()},
     the resulting serialized list of operators is written
-    to the sys info file, and then this serialized data record is cleared
+    to the \textit{sys-info} file, and then this serialized data record is cleared
     (with its memory forcibly released via the C++ swap trick);
 
 \item
+    \tt{Save::read_op}, which reads
+    into \tt{global.data().op}
+    the serialized \tt{Op} data record
+    for the specified stage
+    from the \textit{sys-info} file
+    (after seeking to the file position recorded in
+    the associated \tt{RecIndx} read in by \tt{read_sysindex}),
+    then steps through the data record reconstructing each
+    \tt{Op} and storing it in \tt{global.info().ops}, and lastly
+    frees the data record;
+
+\item
     \tt{Save::write_obs}, which loops over all \tt{Obs}'s
-    for the current stage in \tt{ObsList::obs},
+    for the current stage in \tt{global.obs},
     copying their metadata to a \tt{ObsHdr}
     struct and then appending that \tt{ObsHdr} followed by the \tt{Str}
     defining the \tt{Obs} to \tt{global.data().obs}.
@@ -6615,8 +6836,33 @@ includes the header files
     number of stored observables in
     \tt{global.data().obs.entry()} and
     writing the resulting serialized list of observables 
-    to the sys info file, this serialized data record is cleared
+    to the \textit{sys-info} file, this serialized data record is cleared
     (with its memory forcibly released);
+
+\item
+    \tt{Save::read_obs}, which reads
+    into \tt{global.data().obs}
+    the observable data record
+    for the specified stage
+    from the \textit{sys-info} file (after seeking to the file position recorded in
+    the associated \tt{RecIndx} read in by \tt{Save::read_sysindex}),
+    then steps through this record reconstructing each
+    \tt{Obs} and storing it in \tt{global.obs}.
+    The routine also
+    calls \tt{global.mk_bcktlist} to (re)initialize the observable
+    bucket list,
+    \tt{Canon::cache.reload} to load the short observable canonicalization
+    cache,
+    and frees the data record;
+
+\item
+    \tt{Save::reload_obs},
+    which for all minimization stages,
+    reads the observable data record from an open
+    \textit{sys-info} file and then reconstructs and stores
+    in \tt{global.obs} each \tt{Obs},
+    thereby reloading into memory an observable set which
+    had been swapped to disk;
 
 \item
     \tt{Save::write_gen}, which loops over all symmetry representations
@@ -6629,152 +6875,15 @@ includes the header files
     number of stored \tt{Gen}'s in
     \tt{global.data().gen.entry()} and
     writing the resulting serialized list of generators 
-    to the sys info file, this serialized data record is freed;
-
-\item
-    \tt{Save::write_grad}, which
-    writes \tt{global.data().grad} to the sys info file,
-    after first recording the current sys info file position in
-    \tt{global.data().grad.entry()};
-
-\item
-    \tt{Save::write_curv}
-    which, for each symmetry representation,
-    writes the polynomial scripts in
-    \tt{global.data().curv[rep]}
-    to the sys info file
-    (after first recording
-    the current file position in
-    \tt{global.data().curv[rep].entry()});
-
-\item
-    \tt{Save::write_lagr}
-    which, for each symmetry representation,
-    writes the polynomial scripts in
-    \tt{global.data().lagr[rep]},
-    to the sys info file
-    (after first recording
-    the current file position in
-    \tt{global.data().lagr[rep].entry()});
-
-\item
-    \tt{Save::write_geos}
-    which, for each observable bucket,
-    writes the polynomial scripts in \tt{global.data().geos[bckt]}
-    to the sys info file (after first recording the current file
-    position in \tt{global.data().geos[bckt].entry()});
-
-\item
-    \tt{Save::write_geo_bckt},
-    which acquires a mutex lock on the sys info file
-    and then writes
-    \tt{global.data().geos[bckt]},
-    for a specified bucket of observables,
-    to the sys info file, overwriting the
-    initial sys info file index before appending
-    an updated file index and releasing the lock.
-    If \tt{global.geoswap} is \tt{true},
-    the geodesic bucket data record is then freed;
-
-\item
-    \tt{Save::write_stat}, which updates
-    \tt{global.data().stat.entry()}, and then writes
-    the statistics counters in
-    \tt{global.info().count} to the sys info file;
-
-\item
-    \tt{Save::rewrite_stat}, which seeks to the
-    file position of the \tt{Stat} record specified in
-    \tt{global.data().stat.entry()}, and then writes
-    to that file location in the sys info file
-    the current values of the statistics counters in
-    \tt{global.info().count};
-
-\item
-    \tt{Save::write_sysindex}, which appends
-    the contents of \tt{global.sysindex}
-    to the sys info file;
-
-\item
-    \tt{Save::write_coup}, which 
-    appends the contents of \tt{Coupling::list} to the
-    vev data file;
-
-\item
-    \tt{Save::write_vevs}, which 
-    appends the contents of \tt{numerics.vev} to the vev data file;
-
-\item
-    \tt{Save::load_save}, which takes as arguments a save file name
-    and data set index (default $-1$),
-    strips off any directory portion in the supplied file name
-    (redefining \tt{global.savedir}),
-    attempts to open the file for reading in binary mode
-    and on success calls \tt{read_header} to determine
-    if the supplied file is a sys info or vev data file.
-    For sys info files, the following \tt{Save::read_*} routines
-    are called starting with \tt{read_sysindex}
-    and ending with \tt{read_stat}.
-    For vev data files,
-    \tt{load_vev} is called 
-    with the supplied data set index passed as argument;
-
-\item
-    \tt{Save::load_vev}, which takes a data set index
-    as argument and calls
-    \tt{read_coup} and \tt{read_vev} to load the
-    specified data set from an open vev data file.
-    A set index of $-1$ indicates the final data set in the file.
-
-\item
-    \tt{Save::read_header}, which reads the
-    \tt{FileHdr} stored at the beginning of
-    sys info and vev data files,
-    and compares
-    the contained program version to \tt{global.version}
-    and the contained theory name to \tt{theory.name},
-    (raising an exception if either are incompatible with the
-    running program),
-    and for vev data files validating the values of
-    \tt{ncoup} and \tt{nvev} in the file header;
-
-\item
-    \tt{Save::read_sysindex}, which reads \tt{sizeof global.sysindex} bytes from
-    the end of a sys info file into \tt{global.sysindex};
-
-\item
-    \tt{Save::read_op}, which reads
-    into \tt{global.data().op}
-    the serialized \tt{Op} data record
-    for the specified stage
-    from the sys info file (after seeking to the file position recorded in
-    the associated \tt{RecIndx} read in by \tt{read_index}),
-    then steps through the data record reconstructing each
-    \tt{Op} and storing it in \tt{global.info(stage).ops}, and lastly
-    frees the data record;
-
-\item
-    \tt{Save::read_obs}, which reads
-    into \tt{global.data().obs}
-    the observable data record
-    for the specified stage
-    from the sys info file (after seeking to the file position recorded in
-    the associated \tt{RecIndx} read in by \tt{Save::read_index}),
-    then steps through this record reconstructing each
-    \tt{Obs} and storing it in \tt{ObsList::obs}.
-    The routine also
-    sets \tt{global.info().nobs} and
-    \tt{global.info().maxord} based on the reconstructed observables,
-    calls \tt{global.mk_bcktlist} to (re)initialize the observable
-    bucket list, and frees the data record;
+    to the \textit{sys-info} file, this serialized data record is freed;
 
 \item
     \tt{Save::read_gen}, which reads
     into \tt{global.data().gen}
     the serialized generator data record
     for the specified stage
-    from the sys info file (after seeking to the file position recorded in
-    the associated \tt{RecIndx} read in by \tt{read_index}),
+    from the \textit{sys-info} file (after seeking to the file position recorded in
+    the associated \tt{RecIndx} read in by \tt{read_sysindex}),
     steps through the data record reconstructing each
     \tt{Gen} and storing it in \tt{global.info().gens},
     appropriately updates \tt{global.info().neven}
@@ -6782,35 +6891,93 @@ includes the header files
     and lastly frees the data record;
 
 \item
+    \tt{Save::write_ham}, which
+    writes \tt{global.data().ham} to the \textit{sys-info} file,
+    after first recording the current \textit{sys-info} file position in
+    \tt{global.data().ham.entry()};
+
+\item
+    \tt{Save::read_ham},
+    which reads into \tt{global.data().ham}
+    the polynomial script data record whose file position and
+    length is recorded in the
+    associated \tt{RecIndx} read in by \tt{read_sysindex};
+
+\item
+    \tt{Save::write_grad}, which
+    writes \tt{global.data().grad} to the \textit{sys-info} file,
+    after first recording the current \textit{sys-info} file position in
+    \tt{global.data().grad.entry()};
+
+\item
     \tt{Save::read_grad},
     which reads into \tt{global.data().grad}
     the polynomial script data record whose file position and
     length is recorded in the
-    associated \tt{RecIndx} read in by \tt{read_index};
+    associated \tt{RecIndx} read in by \tt{read_sysindex};
+
+\item
+    \tt{Save::write_curv}
+    which, for each symmetry representation,
+    writes the polynomial scripts in
+    \tt{global.data().curv[rep]}
+    to the \textit{sys-info} file
+    (after first recording
+    the current file position in
+    \tt{global.data().curv[rep].entry()});
 
 \item
     \tt{Save::read_curv},
     which loops over all representations,
     seeking to the file position recorded in the
-    associated \tt{RecIndx} read in by \tt{read_index}
+    associated \tt{RecIndx} read in by \tt{read_sysindex}
     and reading the specified polynomial script data
     into \tt{global.data().curv[rep]};
+
+\item
+    \tt{Save::write_lagr}
+    which, for each symmetry representation,
+    writes the polynomial scripts in
+    \tt{global.data().lagr[rep]},
+    to the \textit{sys-info} file
+    (after first recording
+    the current file position in
+    \tt{global.data().lagr[rep].entry()});
 
 \item
     \tt{Save::read_lagr},
     which loops over all representations,
     seeking to the file position recorded in the
-    associated \tt{RecIndx} read in by \tt{read_index}
+    associated \tt{RecIndx} read in by \tt{read_sysindex}
     and reading the specified polynomial script data
     into \tt{global.data().lagr[rep]};
+
+\item
+    \tt{Save::write_geos}
+    which, for each observable bucket,
+    writes the polynomial scripts in \tt{global.data().geos[bckt]}
+    to the \textit{sys-info} file (after first recording the current file
+    position in \tt{global.data().geos[bckt].entry()});
 
 \item
     \tt{Save::read_geos}
     which, for each bucket of observables,
     seeks to the file position recorded in the
-    associated \tt{RecIndx} read in by \tt{read_index}
+    associated \tt{RecIndx} read in by \tt{read_sysindex}
     and then reads the specified polynomial script data
     into \tt{global.data().geos[bckt]};
+
+\item
+    \tt{Save::write_geo_bckt},
+    which acquires a mutex lock on the \textit{sys-info} file
+    and then writes
+    \tt{global.data().geos[bckt]},
+    for a specified bucket of observables,
+    to the \textit{sys-info} file, overwriting the
+    initial \textit{sys-info} file index before appending
+    an updated file index and releasing the lock.
+    If \tt{global.geoswap} is \tt{true},
+    the geodesic bucket data record is then freed;
 
 \item
     \tt{Save::read_geo_bckt},
@@ -6820,8 +6987,8 @@ includes the header files
     into the specified \tt{global.data().geos[bckt]}
     the off\-loaded polynomial script data.
     To enable efficient multi-threading, a
-    \tt{thread_local} \tt{fstream} with a custom
-    stream buffer is employed.
+    \tt{thread_local} \tt{fstream} with a page-aligned
+    thread-local stream buffer is employed.
     Each call to \tt{read_geo_bckt}
     reads data into a \tt{thread_local} data array
     which is swapped into the desired
@@ -6830,25 +6997,72 @@ includes the header files
     are used to signal a reverse swap of the thread-local data array;
 
 \item
-    \tt{Save::read_stat}, which seeks to the file position
-    in the associated \tt{RecIndx} read in by \tt{read_index}
-    and then reads the contents of the previously saved \tt{Counters}
-    structure into \tt{global.data().count};
+    \tt{Save::write_coup}, which 
+    appends the contents of \tt{Coupling::list} to an open
+    \textit{vev-data} file;
 
 \item
     \tt{Save::read_coup}, which seeks to the file position
-    of the specified data set in the vev data file
+    of the specified data set in the \textit{vev-data} file
     (with $-1$ indicating the final data set in the file)
     and then reads the list of \tt{Coupling}'s into either
     \tt{Coupling::list} or supplied temporary coupling list
     (with the latter case used by \tt{Print::print_vevindex});
 
 \item
-    \tt{Save::read_vevs}, which seeks to the file position in the
-    of the specified data set in the vev data file
+    \tt{Save::write_vev}, which 
+    appends the contents of \tt{numerics.vev} to an open \textit{vev-data} file;
+
+\item
+    \tt{Save::read_vev}, which seeks to the file position in the
+    of the specified data set in the \textit{vev-data} file
     (with $-1$ indicated the final data set in the file)
     and then reads the specified block of expectation values into
     \tt{numerics.vev}.
+
+\item
+    \tt{Save::write_stat}, which updates
+    \tt{global.data().stat.entry()}, and then writes
+    the statistics counters in
+    \tt{global.info().count} to the \textit{sys-info} file;
+
+\item
+    \tt{Save::rewrite_stat}, which seeks to the
+    file position of the \tt{Stat} record specified in
+    \tt{global.data().stat.entry()}, and then writes
+    to that file location in the \textit{sys-info} file
+    the current values of the statistics counters in
+    \tt{global.info().count};
+
+\item
+    \tt{Save::read_stat}, which seeks to the file position
+    in the associated \tt{RecIndx} read in by \tt{read_sysindex}
+    and then reads the contents of the previously saved \tt{Counters}
+    structure into \tt{global.data().count};
+
+\item
+    \tt{Save::geothreadnum} which, if \tt{global.geoswap} is true,
+    compares the available system memory reported by \tt{memtot}
+    with the memory needed for thread-local data records capable
+    of holding the largest buckets of geodesic equation information,
+    and returns a number of threads to use for reading geodesic
+    equation information which ensures that these data records
+    consume no more than half of available system memory
+    (and does not exceed a non-zero value of \tt{global.maxthread}.
+
+\item
+    \tt{Save::coupsize}, which calls \tt{Coupling:ncoup} for the
+    number of stage-relevent adjustable coupling constants and
+    returns the byte length needed for these adjustable coupling values;
+
+\item
+    \tt{Save::vevsize}, which returns the byte length needed for
+    expectation values of current stage observables;
+
+\item
+    \tt{Save::datasetsize}, which returns
+    \tt{Save::coupsize} $+$ \tt{Save::vevsize},
+    the byte length of a complete \textit{vev-data} data set.
 
 \end{itemize}
 
@@ -6983,7 +7197,11 @@ and defines:
 
 \end{itemize}
 
-File \tt{Str.cpp} ...
+File \tt{Str.cpp} includes
+\tt{Str.h} and
+\tt{Gripe.h}, and defines
+the \tt{Str} constructor taking a printable string as argument
+and the above-mentioned \tt{Str} member functions.
 
 \ttsubsec {Symb.\{h,cpp\}}\label{sec:Symb}
 
@@ -7268,9 +7486,8 @@ and defines:
 
 File \tt{Symm.cpp} includes \tt{Symm.h}
 and contains the definitions of the above
-\tt{Symm} and \tt{SymmSum} member functions, the
-\tt{Symmhash::operator()} hashing function, and
-the \tt{operator<<} for \tt{Symm} objects.
+\tt{Symm}, \tt{SymmTerm} and \tt{SymmSum} member functions, and
+\tt{ostream operator<<} for \tt{Symm} objects.
 
 The \tt{Symm::symminit} initialization function
 loops over whether or not to include
@@ -7345,7 +7562,7 @@ and defines
 	\end{align}
 	with the generators and observable specified by their
 	indices within the representation's list of generators
-	and the \tt{ObsList::obs} observable list.
+	and the \tt{global.obs} observable list.
 	A related overload allows one to specify
 	two individual \tt{Op}'s by hand along with
 	an observable's index, while a final
@@ -7520,8 +7737,10 @@ validating the theory definitions.
 
 File \tt{Theory.cpp} includes
 \tt{Theory.h},
-\tt{Print.h} and
-\tt{Obs.h},
+\tt{Print.h},
+\tt{Global.h},
+\tt{Obs.h} and
+\tt{<filesystem>},
 and defines:
 \begin{itemize}
 \item
@@ -7658,7 +7877,7 @@ These are:
 \item \tt{std::chrono::high_resolution_clock}.
 \end{itemize}
 
-It then defines various type alias used throughout the code:
+It then defines various type aliases used throughout the code:
 \begin{itemize}\advance\itemsep -9pt
 \item \tt{symb = signed char},
 \item \tt{doub = double},
@@ -7671,18 +7890,25 @@ It then defines various type alias used throughout the code:
 \item \tt{uint2 = std::pair<uint,uint>},
 \item \tt{char8 = std::array<char,8>},
 \item \tt{sv = std::string_view},
-\item \tt{numb} which is set to \tt{int} or \tt{long},
+\item \tt{numb} which is set to \tt{int} or \tt{long}.
 \end{itemize}
-some definitions depending on whether 
-the preprocessor symbol \tt{NUM64} is or is not defined:
+Some definitions depending on whether or nor
+preprocessor symbol \tt{NUM64} is defined.
+For default 32 bit compilations (\tt{NUM64} not defined):
 \begin{itemize}\advance\itemsep -9pt
-\item type \tt{numb} is defined as either \tt{long} or \tt{int};
-\item type \tt{real} is defined as either \tt{double} or \tt{float};
-\item \tt{constexpr int MAXORD} is defined as either 1023 or 63;
-\item \tt{constexpr int MAXNUM} is defined as either \tt{LONG_MAX}
-    or \tt{INT_MAX},
+\item \tt{numb = int};
+\item \tt{real = float};
+\item \tt{constexpr int MAXORD = 63};
+\item \tt{constexpr int MAXNUM = INT_MAX},
 \end{itemize}
-and a few more type aliases:
+while if \tt{NUM64} is defined, then:
+\begin{itemize}\advance\itemsep -9pt
+\item \tt{numb = long};
+\item \tt{real = doub};
+\item \tt{constexpr int MAXORD = 1023};
+\item \tt{constexpr int MAXNUM = LONG_MAX}.
+\end{itemize}
+These feed into a few more type aliases:
 \begin{itemize}\advance\itemsep -9pt
 \item \tt{cmplx = complex<real>},
 \item \tt{numb2 = pair<numb,numb>},
@@ -7701,41 +7927,6 @@ this file tests for the definition of
 and conditionally includes either
 a \tt{using} definition for \tt{std::format},
 or an stand-alone templated replacement for \tt{std::format}.
-
-File \tt{Main.cpp} includes
-\tt{Init.h}.
-\tt{Parse.h} and
-\tt{Global.h},
-and contains the routines:
-\begin{itemize}
-\item
-    \tt{process_flags}, which handles command line flags.
-    A \tt{-f} flag enables one to override
-    or change an initial start-up file of commands which,
-    by default, is \tt{./.gordion}.
-
-\item
-    \tt{main}, which calls \tt{process_flags}
-    followed by
-    \tt{initialize} for global variable initialization,
-    \tt{signal} to install \tt{Parse:sig_catch} as
-    a \tt{SIGINT} signal handler,
-    optionally calls \tt{Save::load_save} to load
-    command line arguments naming
-    sys-info or vev-data files,
-    optionally calls \tt{read_input} to
-    read commands from a start-up file,
-    and then calls \tt{read_input} to
-    read from \tt{std::cin}.
-\end{itemize}
-This file also defines two static variables:
-\begin{itemize}
-\item
-    \tt{dfltstart}, which records the program start time,
-\item
-    \tt{infile}, which holds the current input file name.
-\end{itemize}
-
 
 \ttsubsec  {Version.h}\label{sec:Version}
 
@@ -7980,9 +8171,9 @@ ${} \le 32$ &&& 115,452,662 &
 \\
 s.-c. & creat & expct
 & \multicolumn{1}{c}{\tt{Fermion}}
-& \multicolumn{1}{c|}{\tt{Efermion}}
+& \multicolumn{1}{c|}{\tt{efermion}}
 & \multicolumn{1}{c}{\tt{Fermion}}
-& \multicolumn{1}{c|}{\tt{Efermion}}
+& \multicolumn{1}{c|}{\tt{efermion}}
 & \multicolumn{1}{c|}{\tt{Fermion}}
 \\[3pt]
 \hline
@@ -8106,7 +8297,7 @@ ${} \le 18$ &&& 54,557 & 774,814 &
 \caption
     {%
     Counts of canonicalized
-    \tt{Fermion} and \tt{Efermion} bilinear observables
+    \tt{Fermion} and \tt{efermion} bilinear observables
     with specified creation (``creat'') and
     expectation (``expct'') orders,
     on cubic lattices of dimension 2, 3 or 4.
@@ -8136,12 +8327,12 @@ order
 & \multicolumn{1}{c}{\tt{Eloop}}
 & \multicolumn{1}{c}{\tt{EEloop}}
 & \multicolumn{1}{c}{\tt{Fermion}}
-& \multicolumn{1}{c|}{\tt{Efermion}}
+& \multicolumn{1}{c|}{\tt{efermion}}
 & \multicolumn{1}{c}{\tt{Loop}}
 & \multicolumn{1}{c}{\tt{Eloop}}
 & \multicolumn{1}{c}{\tt{EEloop}}
 & \multicolumn{1}{c}{\tt{Fermion}}
-& \multicolumn{1}{c|}{\tt{Efermion}}
+& \multicolumn{1}{c|}{\tt{efermion}}
 & \multicolumn{1}{c}{\tt{Loop}}
 & \multicolumn{1}{c}{\tt{Fermion}}
 \\[3pt]
@@ -8276,8 +8467,6 @@ order
     In the unnumbered equation for the Lagrange bracket at the end
     of Sec.~7.1, an overall factor of $m$ is missing in the final expression.
 \end{itemize}
-
-
 
 \newpage
 

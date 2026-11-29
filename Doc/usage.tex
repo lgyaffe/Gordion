@@ -234,7 +234,15 @@ with program source files residing in a \tt{Src} subdirectory,
 the command \tt{make THY=}\textit{theory}
 will generate an executable named
 \tt{gordion-}\textit{theory},
-together with a \tt{gordion} symlink pointing to this executable.
+together with a \tt{gordion} symlink pointing to this executable.%
+\footnote
+    {
+    For theories with fermions,
+    adding \tt{MASSSCALE=}$n$ to the \tt{make} command line,
+    for some non-zero value $n$,
+    will cause the fermion mass to be scaled with the
+    specified power of the gauge coupling $\lambda$.
+    }
 Here \textit{theory} is one of the following designators
 of a pre-defined target theory:%
 \footnote
