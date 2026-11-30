@@ -72,17 +72,8 @@ void Numerics::do_minimize ()				// Do minimization
 	tol = mintol ;
 	} while (steps > 0) ;
 
-    status_rpt (iters,total) ;
-    if (iters > maxnewt)
-	{
-	++stats.fails ;
-	abort ("Minimization failed, max iterations exceeded") ;
-	}
-    else if (steps < 0)
-	{
-	++stats.fails ;
-	abort ("ODE integration failed!") ;
-	}
+    status_rpt (iters,steps,total) ;
+
     if (Save::autosave && !global.interrupt) Save::save_vev () ;
     }
 
@@ -553,7 +544,7 @@ doub Numerics::err_norm (const Rvec& err, const Rvec& y) // ODE error norm
     return norm ;
     }
 
-void Numerics::status_rpt (uint iters, uint steps)
+void Numerics::status_rpt (uint iters, int steps, uint total)
     {
     bool	euclidF  { global.stage && theory.euclid } ;
     doub&	mostneg  { status.negeig[0] } ;
@@ -562,14 +553,30 @@ void Numerics::status_rpt (uint iters, uint steps)
     bool	unphys   { !global.stage && check_loops() } ;
     auto	prevprec { cout.precision(12) } ;
 
-    if (!curv_rpt() && !unphys) cout << " ok," ;
+    if (!curv_rpt() && !unphys && iters <= maxnewt && steps >= 0)
+	{
+	cout << " ok," ;
+	}
     else if (unphys) cout << format(" unphys (#{}={:3.1f})", maxi, maxv) ;
-    cout << std::setw(22) << format(" {}/{} iters/steps, ", iters, steps) 
+
+    cout << std::setw(22) << format(" {}/{} iters/steps, ", iters, total) 
 	 << (theory.euclid ? "F = " : "H = ") << eval_ham() << "\n"
 	 << flush << setprecision (prevprec) ;
 
+    if (iters > maxnewt)
+	{
+	++stats.fails ;
+	abort ("Minimization failed, max iterations exceeded") ;
+	}
+    else if (steps < 0)
+	{
+	++stats.fails ;
+	abort ("ODE integration failed!") ;
+	}
     if (!euclidF && !oknegeig && mostneg < -svdcut)
+	{
 	abort ("Negative curvature eigenvalues") ;
+	}
     }
 
 bool Numerics::open_MMA ()				// Open MMA output file

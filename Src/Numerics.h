@@ -63,7 +63,7 @@ class Numerics
     const Cdvec& eval_spectra	(string,bool=false) ;	// Evaluate spectrum
 
     void	initialize	(uint=global.stage) ;	// Initialize & reset
-    void	status_rpt	(uint,uint) ;		// Report status
+    void	status_rpt	(uint,int,uint) ;	// Report status
     bool	check_loops	() ;			// Loop vevs < 1?
     bool	open_MMA	() ;			// Open MMA output file
     void	write_data	() ;			// Write to MMA file
