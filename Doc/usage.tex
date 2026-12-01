@@ -301,12 +301,17 @@ of a pre-defined target theory:%
 When the resulting executable \tt{gordion}-\textit{theory} is run, the program:
 \begin{enumerate}\advance\itemsep -6pt
 \item
-    First loads any previously saved system information
-    (\textit{sys-info} or \tt{.sys}) or 
-    vacuum expectation value (\textit{vev-data} or \tt{.vev}) files
+    First loads a previously saved system information
+    (\textit{sys-info} or .sys)
+    and vacuum expectation value (\textit{vev-data} or .vev) files
     which are provided as command line arguments.
-    These must be files, previously created and saved, for the selected target theory
-    or, for QCD theories, the corresponding pure Yang-Mills theory;
+    A \textit{sys-info} file contains information about the operators,
+    observables, generators, and polynomial scripts needed for the
+    minimization, while a \textit{vev-data} file contains the
+    numerical expectation values of observables.
+    These must be files, previously created and saved,
+    for the selected target theory
+    or, for QCD theories, the corresponding pure Yang-Mills theory.
 \item
     Then reads and executes commands from an input file 
     specified with a ``\tt{-f }\textit{cmd-file}'' command line flag.
@@ -1213,6 +1218,15 @@ while \tt{p obs *} will print all observables.)
     This command
     may be used within a command input file to signal that the file
     is designed for use with either 32 or 64 bit program versions.
+
+\item [\tt test theory {\it theory-abbreviation}]~\\
+    Checks if the program is complied for
+    the specified theory.
+    If not, rases an exception which terminates
+    the processing of any current command file.
+    This command
+    may be used within a command input file to ensure that
+    it is only processed by the appropriate executable.
 
 \item [\tt test irreps]~\\
     Test the defined irreducible representation projectors for
