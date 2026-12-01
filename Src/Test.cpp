@@ -22,9 +22,9 @@ void Test::arith_ok (numb i)			// Test arithmetic consistency
 
 void Test::theory_ok (const string& s)		// Test theory consistency
     {
-    if (s != string { theory.name.data(), sizeof (theory.name) })
+    if (s != string { theory.name.data() })
 	{
-	gripe ("Wrong theory, recompile with THY set") ;
+	gripe ("Wrong theory, recompile or run with desired THY assignment") ;
 	}
     }
 
