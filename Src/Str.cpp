@@ -11,8 +11,8 @@ Str::Str (const string& s)		// Construct from printable string
 	for (char c : s)
 	    {
 	    int x { char_to_symb(c) } ;
-	    if (x < 0) gripe (format("Bad symbol character {} in {}", (int) c, s)) ;
-	    *p++ = x ;
+	    if (x >= 0 && in_thy(x)) *p++ = x ;
+	    else gripe (format("Bad symbol character {} in {}", (int) c, s)) ;
 	    }
 	symb x { X } ;
 	int  y ;
@@ -29,7 +29,12 @@ Str::Str (const string& s)		// Construct from printable string
 	    }
 	resize (q + 1 - begin()) ;
 	}
-    else push_back (it-symbname.begin()) ;
+    else	// known symbol name
+	{
+	symb x ( it - symbname.begin() ) ;
+	if (in_thy(x)) push_back (it-symbname.begin()) ;
+	else gripe (format("Invalid symbol for theory: {}", s)) ;
+	}
 #ifdef DELPHI
     validate() ;
 #endif

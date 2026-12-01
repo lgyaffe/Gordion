@@ -7,9 +7,11 @@ class Mtx ;
 
 namespace Test
     {
-    void irreps() ;				// Test irrep projector orthonormality
-    void jacobi() ;				// Test Jacobi for Gen triples
-    void jacobi(numb) ;				// Test Jacobi with given Obs
+    void arith_ok  (numb) ;			// Test arithmetic consistency
+    void theory_ok (const string&) ;		// Test theory consistency
+    void irreps	() ;				// Test irrep projector orthonormality
+    void jacobi	() ;				// Test Jacobi for Gen triples
+    void jacobi	(numb) ;			// Test Jacobi with given Obs
     void jacobi(const string&,const string&,numb) ; // Test Jacobi for given Ops & Obs
 #ifdef DELPHI
     void unitarity() ;				// Test link matrix unitarity

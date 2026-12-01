@@ -98,7 +98,7 @@ namespace Symb			// Symbol namespace
 	"f",     "g",    "j",    "k",	// 0x28 .. 0x2b	f
 	"F",     "G",    "J",    "K",	// 0x2c .. 0x2f	F
 	"aa",    "bb",  "cc",   "dd",	// 0x30 .. 0x33	EE_f
-	"S",     "s"			// 0x34 .. 0x37	S_g, S_f, X
+	"S",     "s"			// 0x34 .. 0x37	S_g, S_f, Null, X
 	} ;
 
     inline const symb ligtable[10][10]		// ligature table
@@ -142,9 +142,17 @@ namespace Symb			// Symbol namespace
 
     inline bool in_thy (symb c) noexcept		// Valid symb?
 	{
-	if (c >= Nsymb)					return false ;
-	if ( isferm(c) && flav(c) >= 2*theory.nf)	return false ;
-	if (!isferm(c) && axis(c) >=  theory.dim)	return false ;
+	if (c < Nsymb)
+	    {
+	    if ( isferm(c) && flav(c) >= 2*theory.nf)	return false ;
+	    if (!isferm(c) && axis(c) >=  theory.dim)	return false ;
+	    }
+	else if (c < Null)
+	    {
+	    if ( theory.euclid && doubleE(c))		return false ;
+	    if (!theory.euclid && is_S(c))		return false ;
+	    }
+	else						return false ;
 	return true ;
 	}
 

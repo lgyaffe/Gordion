@@ -779,6 +779,7 @@ bool Parse::parse_print (istringstream& line)		// Parse "print" commands
 	    }
 	else if (isword(word,"symmsets")    && eos(line))	print_symmsets () ;
 	else if (isword(word,"sysindex")    && eos(line))	print_sysindex () ;
+	else if (isword(word,"theory")      && eos(line))	print_theory   () ;
 	else if (isword(word,"vevindex")    && eos(line))	print_vevindex () ;
 	else if (isword(word,"version")     && eos(line))	print_version  () ;
 	else valid = false ;
@@ -812,17 +813,11 @@ bool Parse::parse_test (istringstream& line)		// Parse "test" commands
 	{
 	if (isword(word,"arithmetic") && parse_args (line,i))
 	    {
-	    if (i != 8 * sizeof (numb))
-		{
-		string s {} ;
-		switch (i)
-		    {
-		    case 32: s = "w/o NUM64 set"  ; break ;
-		    case 64: s = "with NUM64 set" ; break ;
-		    default: abort ("Invalid number size") ;
-		    }
-		abort ("Wrong number size, recompile " + s) ;
-		}
+	    Test::arith_ok (i) ;
+	    }
+	else if (isword(word,"theory") && parse_args (line,word))
+	    {
+	    Test::theory_ok (word) ;
 	    }
 	else if (isword(word,"irreps") && eos(line))
 	    {

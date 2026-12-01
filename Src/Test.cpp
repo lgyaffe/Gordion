@@ -2,7 +2,31 @@
 #include "Commute.h"
 #include "Global.h"
 #include "Rep.h"
+#include "Theory.h"
 #include "Gripe.h"
+
+void Test::arith_ok (numb i)			// Test arithmetic consistency
+    {
+    if (i != 8 * sizeof (numb))
+	{
+	string s {} ;
+	switch (i)
+	    {
+	    case 32: s = "w/o NUM64 set"  ; break ;
+	    case 64: s = "with NUM64 set" ; break ;
+	    default: abort ("Invalid number size") ;
+	    }
+	gripe ("Wrong number size, recompile " + s) ;
+	}
+    }
+
+void Test::theory_ok (const string& s)		// Test theory consistency
+    {
+    if (s != string { theory.name.data(), sizeof (theory.name) })
+	{
+	gripe ("Wrong theory, recompile with THY set") ;
+	}
+    }
 
 void Test::irreps ()				// Test irrep projector validity
     {
