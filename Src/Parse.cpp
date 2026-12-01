@@ -1100,6 +1100,7 @@ set		<coupling>	<value>
 		MMAobs		<obs> [<obs> [...]]
 
 test		arithmetic	32 | 64
+		theory		<theory_abbreviation>
 		irreps
 		jacobi
 		jacobi		<obs_#>
