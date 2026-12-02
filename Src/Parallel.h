@@ -12,8 +12,7 @@ using sizrange = tbb::blocked_range<size_t> ;
 
 #define FOR_EACH tbb::parallel_for_each
 #define TASK_ARENA(n,cap,code) \
-    if (n && n > 1) \
-	{ tbb::task_arena arena(n); arena.execute([&cap]{code;}); } \
+    if (n) { tbb::task_arena arena(n); arena.execute([&cap]{code;}); } \
     else code ;
 #else
 #include <execution>
