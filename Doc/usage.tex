@@ -52,7 +52,7 @@
 
 \tt{Gordian} is a program for solving, numerically,
 for low energy properties of
-a variety U($N$) lattice gauge theories in the large $N$ limit using the
+a variety of U($N$) lattice gauge theories in the large $N$ limit using the
 coherent state variational method.%
 \footnote
     {%
@@ -158,7 +158,7 @@ For further details see Ref.~\cite{CSVAII}.
 
 \section {Overall structure}
 
-The key steps comprising the coherent state variation algorithm
+The key steps comprising the coherent state variational algorithm
 \cite {CSVAII} are:
 \begin{enumerate}\advance\itemsep -6pt
 \item
@@ -228,7 +228,7 @@ strong-coupling expansion at which the generator is first needed.
 
 The program \tt{gordion} has a common code base covering all 
 applicable theories, but differing executables are created for different theories.
-So generating the correct executable proceeds actual calculations.
+So generating the correct executable precedes actual calculations.
 Using the standard \tt{Makefile},
 with program source files residing in a \tt{Src} subdirectory, 
 the command \tt{make THY=}\textit{theory}
@@ -292,10 +292,10 @@ of a pre-defined target theory:%
     Euclidean QCD with one species of fermion on an infinite four-dimensional lattice;
 \item [\tt {YM3ep}]
     Euclidean Yang-Mills theory on a three-dimensional lattice
-    which is infinite in two dimensions and period one in the third dimension;
+    which is infinite in two dimensions and period-one in the third dimension;
 \item [\tt {YM3hp}]
     Hamiltonian Yang-Mills theory on a three-dimensional spatial lattice
-    which is infinite in two dimensions and period one in the third dimension.
+    which is infinite in two dimensions and period-one in the third dimension.
 \end{description}
 %
 When the resulting executable \tt{gordion}-\textit{theory} is run, the program:
@@ -394,7 +394,7 @@ If no coherence group generators are explicitly defined,
 the \tt{build all} command automatically installs a minimal default
 set of generators consisting, for Yang-Mills theory,
 of one and two plaquette generators and, for QCD theories, 
-one link fermion hopping terms.
+one-link fermion hopping terms.
 Prior to the generation of symbolic expressions for the gradient, curvature, etc.,
 one may define additional generators with commands such as:
 \begin{quote}
@@ -428,7 +428,7 @@ lattice directions, \tt{X} and \tt{Y} denote the corresponding
 inverse links,
 and \tt{f} and \tt{F} denote a (fundamental representation) fermion
 and its conjugate.
-On a two dimensional lattice, the above commands serve to define
+On a two-dimensional lattice, the above commands serve to define
 the basic order 2 (one plaquette), 4 (two plaquette) and 6 (three plaquette)
 Wilson loop generators,
 along with
@@ -472,9 +472,9 @@ when the required polynomial information must be repeatedly read in batches
 from disk then the bandwidth for moving information from disk (even fast SSD's)
 often becomes a performance limiting step.
 
-Further examples of command input files may be found on the
+Further examples of command input files may be found in the
 \href{https://github.com/lgyaffe/Gordion/blob/main/input-examples}
-{Github repository}.
+{GitHub repository}.
 
 \section {Command summary}\label{sec:commands}
 
@@ -496,7 +496,7 @@ to match the first consistent target word.
 (For example, a single \tt{b} will match ``build'',
 while \tt{p obs *} will print all observables.)
 
-\begin{description}\advance\itemsep -1pt
+\begin{description}\advance\itemsep -1.5pt
 \item [\tt \# {\it anything}]~\\
     A comment, to be ignored.
 
@@ -546,7 +546,7 @@ while \tt{p obs *} will print all observables.)
 
 \item [\tt build hamiltonian$^+$]~\\
     Build the canonicalized observable polynomial for evaluating the
-    hamiltonian.
+    Hamiltonian.
 
 \item [\tt build lagrange$^+$ \tt{[}{\it repname}\tt{]}] \bgroup\itemsep 0pt \parskip 0pt
 \item [\tt build lagrange$^+$ all]~\\
@@ -851,7 +851,7 @@ while \tt{p obs *} will print all observables.)
 
 \item [\tt print operator $*$] \bgroup \itemsep 0pt \parskip 0pt
 \item [\tt print operator {\it op\#$_1$} {\tt{[}}{\it op\#$_2$}{\tt{]}}]~\\
-    Print operators(s).
+    Print operator(s).
     The first form prints all defined operators (or ``\tt{Op}'s'')
     whose linear combinations, when symmetry projected, form generators.
     The second form allows one to 
@@ -988,8 +988,8 @@ while \tt{p obs *} will print all observables.)
     the theory is Hamiltonian or Euclidean,
     the maximum order of gauge generators and observables, and
     a two-letter upper-case hash code of the gauge observable set.
-    If observable approximation is turned on, an addition suffix
-    staring with ``a'' is added to the file name.
+    If observable approximation is turned on, an additional suffix
+    starting with ``a'' is added to the file name.
     For example, \tt{YM2h_4g20QQ.sys} indicates a \textit{sys-info} file for
     two-dimensional Hamiltonian Yang-Mills with order 4 gauge
     generators and order 20 gauge observables.
@@ -1025,7 +1025,7 @@ while \tt{p obs *} will print all observables.)
 
 \item [\tt set approx true $\vert$ false]~\\
     Specifies whether non-retained observables are
-    be approximated, when possible, by products of
+    to be approximated, when possible, by products of
     lower order retained observables (default \tt{false}).
 
 \item [\tt set autoEgens true $\vert$ false]~\\
@@ -1116,7 +1116,7 @@ while \tt{p obs *} will print all observables.)
 \item [\tt set mintol {\it value}]~\\
     Specifies the minimization convergence criterion
     (default $10^{-10}$ for 64-bit mode,
-    $10^{-6}$ for 32-bit mode)).
+    $10^{-6}$ for 32-bit mode).
     This is compared with a norm of the
     predicted minimum Riemann normal
     coordinate vector.
@@ -1124,7 +1124,7 @@ while \tt{p obs *} will print all observables.)
 \item [\tt set odetol {\it value}]~\\
     Specifies the ODE error tolerance
     (default $10^{-10}$ for 64-bit mode,
-    $10^{-6}$ for 32-bit mode)).
+    $10^{-6}$ for 32-bit mode).
     This is compared with a norm of an estimated
     ODE error vector.
 

@@ -55,7 +55,7 @@
 
 \tt{Gordian} is a program for solving, numerically,
 for low energy properties of
-a variety gauge theories in the large $N$ limit using the
+a variety of gauge theories in the large $N$ limit using the
 coherent state variational method.%
 \footnote
     {%
@@ -87,7 +87,7 @@ the complexity of large $N$ gauge theories
 
 \section {Overall structure}
 
-The key steps comprising the coherent state variation algorithm
+The key steps comprising the coherent state variational algorithm
 \cite {CSVAII} are:
 \begin{enumerate}\advance\itemsep -4pt
 \item
@@ -95,7 +95,7 @@ The key steps comprising the coherent state variation algorithm
     to be retained in the finite truncation set,
     and whose expectation values will be computed.
     Here ``observables'' mean Wilson loops, possibly containing one or
-    two electric field insertion (in Hamiltonian theories),
+    two electric field insertions (in Hamiltonian theories),
     or fermion bilinears, possibly including one electric field insertion.
 \item
     Selection of the finite set of coherence algebra generators, for a given theory,
@@ -198,7 +198,7 @@ For the current implementation, the design goals were to:
     Write highly time- and space-efficient code.
 \end{itemize}
 Regarding the last point,
-even through compute capabilities have vastly increased
+even though compute capabilities have vastly increased
 since the 1980's,
 the computational complexity of numerically
 minimizing the large $N$ Hamiltonian (or Euclidean free energy)
@@ -343,14 +343,14 @@ specific program design decisions and assumptions:
     four types of fields which can reside on any lattice site $s$:
     \begin{itemize}\advance\itemsep -8pt
     \item A fermion field, $\psi[s]$;
-    \item A conjugate fermion fermion, $\overline\psi[s]$;
+    \item A conjugate fermion, $\overline\psi[s]$;
     \item A staggered fermion field, $\sigma_s \psi[s]$;
-    \item A staggered conjugate fermion fermion, $\overline\psi[s] \sigma_s$.
+    \item A staggered conjugate fermion, $\overline\psi[s] \sigma_s$.
     \end{itemize}
     The lattice staggering factor $\sigma_s$ equals $+1$ on the even sublattice
     and $-1$ on the odd sublattice;
     using a distinct symbol to represent inclusion of the lattice staggering factor
-    allows staggered and unstaggered versions of observables to be convenientely
+    allows staggered and unstaggered versions of observables to be conveniently
     represented.
 
     For Euclidean theories with fermions, no such lattice staggering factor is needed but
@@ -359,7 +359,7 @@ specific program design decisions and assumptions:
     So distinct symbols are used to represent:
     \begin{itemize}\advance\itemsep -8pt
     \item A fermion field, $\psi[s]$;
-    \item A conjugate fermion fermion, $\overline\psi[s]$;
+    \item A conjugate fermion, $\overline\psi[s]$;
     \item A Grassmann derivative, $\upsilon[s] \equiv \partial/ \partial\overline\psi[s]$;
     \item A conjugate Grassmann derivative, $\overline\upsilon[s] \equiv \partial/\partial \psi[s]$.
     \end{itemize}
@@ -632,7 +632,7 @@ lookups into those tables will seriously compromise processor cache
 performance.
 These considerations lead to the definition of
 \tt{loopchunksize} as 9, 7 or 6 for lattices
-of dimension 2, 3 or 3, respectively, which in turn
+of dimension 2, 3 or 4, respectively, which in turn
 leads to loop canonicalization tables
 with between 262K and 280K possible entries.
 Similarly, depending on lattice dimension \tt{specchunksize}
@@ -640,7 +640,7 @@ is defined to be 4 or 5 in Hamiltonian theories, or 6, 7 or 8
 in Euclidean theories (which lack electric-field inserted
 observables),
 leading to  non-loop canonicalization table sizes ranging from
-41K up to 524K for the various theory classes..
+41K up to 524K for the various theory classes.
 In practice, this canonicalization procedure enables the
 number of symmetry transformations performed per canonicalization
 to average below one in 2D to three in 4D.
@@ -1085,7 +1085,7 @@ In the gauge sector, the Lie algebra of this little group consists
 of all \tt{Eloop} generators whose reduction to a \tt{Loop} vanishes.
 The generator reduction is the result of the ``inner commutator'' where
 the electric field insertion in the \tt{Eloop} generator is allowed to act
-on the links of within the \tt{Eloop} generator itself.%
+on the links within the \tt{Eloop} generator itself.%
 \footnote
     {%
     More formally,
@@ -1102,7 +1102,7 @@ In the fermion sector, all even length bilinears
 are elements of the base state little group.
 Consequently, representatives of the coset space
 $\mathcal H \equiv \mathcal G / \mathcal L$
-consist of exponentials of anti-Hermitian linear combionations
+consist of exponentials of anti-Hermitian linear combinations
 of Wilson loops, odd length fermion bilinears, plus
 of so-called ``commutator generators'',
 produced by commuting a \tt{Loop} generator with $\tr(E^2)$.%
@@ -1131,7 +1131,7 @@ Consequently, when deforming a coherent state,
 it should be sufficient to consider only those
 deformations produced by 
 \tt{Loop} generators,
-\tt{Eloop} commutator generators.
+\tt{Eloop} commutator generators,
 and odd-length fermion bilinears.
 
 As noted initially, truncating the infinite set of
@@ -1187,7 +1187,7 @@ then such generators will have
 vanishing norm as defined by the above pseudo-metric.
 Implementing a well-defined normalization for such generators
 is unavoidably ad-hoc.
-The current code simple sets to unity the sum of squares of
+The current code simply sets to unity the sum of squares of
 the coefficients of all terms in such generators.
 
 For Euclidean theories, instead of the double variation of $\tr(E^2)$
@@ -1216,7 +1216,7 @@ generator with one electric field insertion and
 a gauge observable with two electric field insertions.
 Approximating the expectations of observables outside
 the selected truncation set by a product of expectations
-of observables in the retained set further can further
+of observables in the retained set can further
 increase the order of monomials in observables which
 need to be stored.
 
@@ -1236,7 +1236,7 @@ During commutator evaluation
 a fixed-size \tt{PolyTerm} class object
 is used to represent monomials.
 Each \tt{PolyTerm} contains a
-\tt{std:array<unsigned int,PSIZ>} data member holding observable
+\tt{std::array<unsigned int,PSIZ>} data member holding observable
 list indices plus a
 floating point coefficient,
 with \tt{PSIZ} a compile-time constant which is
@@ -1519,7 +1519,7 @@ the observable list every time a new observable is added.
 Explicit testing found that the cost of such
 \tt{mutex} locking on every insertion 
 is unacceptably high, yielding performance worse than
-single threaded execution.
+single-threaded execution.
 
 In the second attempt at multi-threaded observable
 generation,
@@ -1554,7 +1554,7 @@ the next approach used a \tt{thread_local}
 \tt{std::unordered_set} to hold observables newly generated
 by a given thread, with \tt{mutex}-protected merging of these
 ``inboxes'' of observables at the end of each bucket-processing
-observable generation routine, followed by (single threaded)
+observable generation routine, followed by (single-threaded)
 addition to the master observable list of all new observables
 at the end of each observable generation pass.
 This approach works, with reasonable memory consumption,
@@ -1755,7 +1755,7 @@ evaluation required by the ODE integrator, on every
 Newton minimization step.
 
 The writing to disk during script generation must use
-a \tt{mutex} lock to ensure tread-safe operation, but
+a \tt{mutex} lock to ensure thread-safe operation, but
 for large calculations
 this imposes a negligible penalty as the time needed to
 generate the geodesic equations for a substantial bucket of
@@ -1767,7 +1767,7 @@ bucket is small compared to the typical time needed to
 fetch that bucket of equations from disk.
 Multi-threaded execution is still beneficial, but when
 running on desktop systems with a solid-state disk capable of
-transferring 5--6\,Gb/sec, three or four active threads can
+transferring 5--6\,GB/sec, three or four active threads can
 saturate that bandwidth.
 
 \subsection{Resource estimates}
@@ -1813,7 +1813,7 @@ appendix \ref{sec:counts}.%
     grows much faster with length, proportional to $(2d-1)^M$.
     }
 
-Given that, these days, even low-cost desktop computers have multi-Gb memories,
+Given that, these days, even low-cost desktop computers have multi-GB memories,
 one might naively expect that memory capacity would not be a key limiting
 factor for calculations involving only, say, a few million observables.
 However, one must also consider the number of generators in use,
@@ -1834,7 +1834,7 @@ electric field insertion in the generator term.
 So an \tt{Eloop} generator with $n_{\rm sym}(d)$ terms
 acting on a length $M$ observable will typically lead to about
 $
-    n_{\rm sym}(d) \times L \times \times M \times 1/d
+    n_{\rm sym}(d) \times L \times M \times 1/d
 $
 distinct terms in the result of the commutator,
 where $L$ is the length of the generator in question.
@@ -1866,7 +1866,7 @@ overestimate in two dimensions, and because collecting
 common terms in the result of commutator evaluation
 leads to substantially shorter expressions.
 But the actual size of the polynomial script
-for the described 2D calculation is still 300\,Gb!
+for the described 2D calculation is still 300\,GB!
 
 This illustrates why polynomial storage, memory utilization,
 and possible swapping of information to disk are all
@@ -2022,10 +2022,10 @@ polynomial coefficients.
 The default is 32 bit indices and coefficients, but
 if the preprocessor variable \tt{NUM64} is defined,
 for example, but including \tt{NUM64=1} on the \tt{make} command line,
-then 32 bit variables will be used for observable indices and polynomial coefficients.
+then 64 bit variables will be used for observable indices and polynomial coefficients.
 Compiling (and running) in \tt{NUM64} mode nearly doubles the size of
 \textit{sys-info} files and memory used for polynomial storage,
-but in this mode the maximum number of retained obsrevables
+but in this mode the maximum number of retained observables
 is not limited to $2^{31} - 1$, as is the case in the default 32 bit mode.
 \textit{Sys-info} and \textit{vev-data} files produced by \tt{NUM64} compilations are
 incompatible with those from compilations using the default (32-bit) types
@@ -2044,7 +2044,7 @@ Likewise,
 \section {Source files}
 \label{sec:files}
 
-Approximately 30\% of the souce code is shared with
+Approximately 30\% of the source code is shared with
 the sister program \tt{delphi}, which uses a master field
 representation instead of an explicit list of observables.
 In shared source files, small changes needed
@@ -2052,10 +2052,10 @@ between the two programs are handled with
 \tt{\#ifdef DELPHI} or \tt{\#ifndef DELPHI} preprocessor
 conditionals.
 This code sharing is only present in source files for
-which the needed changes are fairly minimal and straighforward.
+which the needed changes are fairly minimal and straightforward.
 
 The following descriptions of each source file aim
-to provide a overview of the code at an intermediate level
+to provide an overview of the code at an intermediate level
 of detail, highlighting the class structure and
 summarizing the operation of functions,
 hopefully making it easier to examine and
@@ -3333,7 +3333,7 @@ and defines:
 
 \item
     \tt{class Counter}, which is defined with
-    \tt{alignas (cahcelinelen)} and holds a single
+    \tt{alignas (cachelinelen)} and holds a single
     data member \tt{std::atomic<ulong> x}.
     Definitions are included for the functions
     \tt{operator++},
@@ -3415,7 +3415,7 @@ includes \tt{Poly.h} and defines:
 	and returning the index into \tt{Coupling::list} of the specified
 	coupling, if present;
     \item
-	\tt{update}, taking a \tt{vector <Couling>\&} argument
+	\tt{update}, taking a \tt{vector <Coupling>\&} argument
 	and updating the coupling values stored in \tt{list};
     \item
 	\tt{noup}, returning the number of relevant adjustable
@@ -3454,7 +3454,7 @@ includes \tt{Poly.h} and defines:
     Class data members are:
     \begin{itemize}\advance\itemsep -3pt
     \item
-	\tt{Coeff coeff}, the adjsutable coefficient for the term;
+	\tt{Coeff coeff}, the adjustable coefficient for the term;
     \item
 	\tt{ObsPoly poly}, the non-canonicalized form of the observable polynomial
 	for this term;
@@ -3545,7 +3545,7 @@ and defines:
 	slices for \tt{PolyCube} data (only used by \tt{Curv} data records);
     \item
 	\tt{ushort ncol}, recording the number of
-	columns for muilti-dimensional polynomial script data records
+	columns for multi-dimensional polynomial script data records
 	(used by \tt{Grad}, \tt{Curv}, \tt{Lagr} and \tt{Geos}
 	data records);
     \item
@@ -3628,12 +3628,12 @@ and defines:
     elements of the \tt{DataArr} with their \tt{entry}
     members suitably initialized.
     A private constructor taking an additional \tt{std::index_sequence}
-    arguemnt is used to implement the public constructor.
+    argument is used to implement the public constructor.
 \end{itemize}
 
 File \tt{Data.cpp} includes \tt{Data.h} and \tt{Gen.h},
 and defines the \tt{OpHdr}, \tt{ObsHdr} amd \tt{GenHdr}
-contructors.
+constructors.
 These test the passed \tt{Op}, \tt{Obs} and \tt{Gen}
 arguments to ensure that the capacity of the header bitfields
 are sufficient (and throwing a fatal exception if not).
@@ -3909,7 +3909,7 @@ and defines:
 	of observables are stored in a separate \tt{PolyRec}
 	data record;
     \end{itemize}
-    A constructor takes a \tt{SysIndex} reference as arguemnt
+    A constructor takes a \tt{SysIndex} reference as argument
     which is then passed to the constructors of the individual
     members, along with the appropriate \tt{RecordID}'s;
 
@@ -4111,7 +4111,7 @@ and defines:
 	\tt{.m} results files will be saved in theory-specific
 	subdirectories (default \tt{./MMA/}).
     \item
-	\tt{Version version}, holding the running progrma's
+	\tt{Version version}, holding the running program's
 	version number.
     \end{itemize}
 
@@ -4342,7 +4342,7 @@ Finally, \tt{numerics.rk} is initialized with the
 default Runge-Kutta ODE method.
 The ordering of some of these initializations is critical,
 which is why the these static initializations
-are bought together in this one function.
+are brought together in this one function.
 
 \ttsubsec {Linalg.h}\label{sec:Linalg}
 
@@ -4504,7 +4504,7 @@ defines the routines:
     greater than 10 milliseconds,
     reports the total wall clock time elapsed,
     cpu time used (by all threads),
-    maxumum memory used, and total system memory.
+    maximum memory used, and total system memory.
     And then calls \tt{exit} to terminate the program.
 
 \item
@@ -4518,7 +4518,7 @@ defines the routines:
 	Calls \tt{process_flags} to interpret
 	command line flags;
     \item
-	Optoinally calls \tt{Save::load_save} to load
+	Optionally calls \tt{Save::load_save} to load
 	any \textit{sys-info} or \textit{vev-data} files given
 	on the command line;
     \item
@@ -4767,7 +4767,7 @@ and defines:
 	multiplying by the indicated power of an adjustable coupling constant,
 	and adding the result to the corresponding element of
 	\tt{numerics.curv}.
-	The resulting maxrix is stored in \tt{numerics.curv}.
+	The resulting maxtrix is stored in \tt{numerics.curv}.
 	A second integer argument to the routine controls whether nothing,
 	the curvature eigenvalues, or the curvature matrix plus eigenvalues
 	are printed.
@@ -5020,7 +5020,7 @@ Defined functions are:
 \begin{itemize}
 \item
     \tt{numcores}, return the number of system cores
-    (or logical cpu's);
+    (or logical CPUs);
 \item
     \tt{memtot}, returning the total system memory size;
 \item
@@ -6112,7 +6112,7 @@ and defines:
     with a constructor taking a
     \tt{RecIndxArr<M>} reference and a \tt{RecordID} as arguments.
     A private constructor taking an additional \tt{std::index_sequence}
-    arguemnt is used to implement the public constructor.
+    argument is used to implement the public constructor.
 
 \end{itemize}
 
@@ -6651,7 +6651,7 @@ and defines
 	    upon completion of a coupling flow step
 	    (default \tt{false});
     \item
-	\tt{ulong maxgeorec}, recording the maxumum size (in \tt{Element}'s)
+	\tt{ulong maxgeorec}, recording the maximum size (in \tt{Element}'s)
 	of an geodesic equation data record.
 	When geodesic equation information is swapped to disk,
 	this value is used for reserving space for I/O buffers and,
@@ -6755,7 +6755,7 @@ and all the namespace \tt{Save} functions:
 
 \item
     \tt{Save::stageabbrev},
-    which returns a string indicating the maxumum generator and
+    which returns a string indicating the maximum generator and
     observable order for the current stage supplemented with
     (for all but \tt{.m} files) a two letter encoding of the
     cumulative hash values of the stage-specific observable sets.
@@ -7513,7 +7513,7 @@ and defines:
     a \tt{C coeff} and a type \tt{T item}.
     Vectors of these templated class objects are used to
     represent linear combinations of objects of type \tt{T}.
-    (The \tt{Term<T>} class does not simply inherit from a type \tt{T}
+    (The \tt{Term<C,T>} class does not simply inherit from a type \tt{T}
     base class because \tt{T}  may be an elementary type,
     not a class, and hence cannot serve as a base class.)
     A \tt{friend std::ostream\& operator<<} is defined for
