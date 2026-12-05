@@ -19,8 +19,7 @@ static constexpr int	single_thread { 1024 };	// multithreading threshold
 
 void Build::mk_eqns (string word)		// Build polynomial scripts
     {
-    try { mk_eqns (Rep::known (word)) ; }
-    catch (const exception& e) { gripe ("Unknown representation " + word) ; }
+    mk_eqns (Rep::known (word)) ;
     }
 
 void Build::mk_eqns (uint rep)			// Build polynomial scripts
@@ -123,8 +122,7 @@ void Build::mk_grad()				// Build gradient
 
 void Build::mk_curv (string word)			// Build curvature
     {
-    try { mk_curv (Rep::known (word)) ; }
-    catch (const exception& e) { gripe ("Unknown representation " + word) ; }
+    mk_curv (Rep::known (word)) ;
     }
 
 void Build::mk_curv (uint repnum)			// Build curvature
@@ -196,8 +194,7 @@ void Build::mk_curv (uint repnum)			// Build curvature
 
 void Build::mk_lagr (string word)			// Build Lagrange bracket
     {
-    try { mk_lagr (Rep::known (word)) ; }
-    catch (const exception& e) { gripe ("Unknown representation " + word) ; }
+    mk_lagr (Rep::known (word)) ;
     }
 
 void Build::mk_lagr (uint repnum)			// Build Lagrange bracket
@@ -273,7 +270,7 @@ void Build::mk_geos()				// Build geodesic equations
     global.obs.freeze   = true ;
     Canon::cache.freeze = true ;
     if (Save::autosave) Save::save_sys() ;
-    TASK_ARENA (global.maxthread, bckt,
+    TASK_ARENA (global.maxthread,
 	FOR_EACH (bckt.begin(), bckt.end(), do_geo_bckt)) ;
 
     if (blab) cout << "\tdone\n" << flush ;
@@ -382,7 +379,7 @@ void Build::mk_loops ()				// Build Loop's
 	global.mk_bcktlist () ;
 	if (obslist.size() <= single_thread) global.maxthread = 1 ;
 	else Canon::cache.freeze = true ;
-	TASK_ARENA (global.maxthread, bckt,
+	TASK_ARENA (global.maxthread,
 	    FOR_EACH (bckt.begin(), bckt.end(), do_Loop_bckt)) ;
 	global.maxthread = prev ;
 	delta_n += obslist.size() + newobs.size() ;
@@ -428,7 +425,7 @@ void Build::mk_Eloops ()			// Build Eloop's
 	global.mk_bcktlist () ;
 	if (obslist.size() <= single_thread) global.maxthread = 1 ;
 	else Canon::cache.freeze = true ;
-	TASK_ARENA (global.maxthread, bckt,
+	TASK_ARENA (global.maxthread,
 	    FOR_EACH (bckt.begin(), bckt.end(), do_Eloop_bckt)) ;
 	global.maxthread = prev ;
 	delta_n += obslist.size() + newobs.size() ;
@@ -473,7 +470,7 @@ void Build::mk_EEloops ()			// Build EEloop's
 	global.mk_bcktlist () ;
 	if (obslist.size() <= single_thread) global.maxthread = 1 ;
 	else Canon::cache.freeze = true ;
-	TASK_ARENA (global.maxthread, bckt,
+	TASK_ARENA (global.maxthread,
 	    FOR_EACH (bckt.begin(), bckt.end(), do_EEloop_bckt)) ;
 	global.maxthread = prev ;
 	delta_n += obslist.size() + newobs.size() ;
@@ -518,7 +515,7 @@ void Build::mk_fermions ()			// Build Fermion's
 	global.mk_bcktlist () ;
 	if (obslist.size() <= single_thread) global.maxthread = 1 ;
 	else Canon::cache.freeze = true ;
-	TASK_ARENA (global.maxthread, bckt,
+	TASK_ARENA (global.maxthread,
 	    FOR_EACH (bckt.begin(), bckt.end(), do_Fermion_bckt)) ;
 	global.maxthread = prev ;
 	delta_n += obslist.size() + newobs.size() ;
@@ -563,7 +560,7 @@ void Build::mk_efermions ()			// Build efermion's
 	global.mk_bcktlist () ;
 	if (obslist.size() <= single_thread) global.maxthread = 1 ;
 	else Canon::cache.freeze = true ;
-	TASK_ARENA (global.maxthread, bckt,
+	TASK_ARENA (global.maxthread,
 	    FOR_EACH (bckt.begin(), bckt.end(), do_efermion_bckt)) ;
 	global.maxthread = prev ;
 	delta_n += obslist.size() + newobs.size() ;
@@ -588,7 +585,7 @@ void Build::mk_efermions ()			// Build efermion's
 	     << obslist.nobsF << "\n" << flush ;
     }
 
-void Build::do_Loop_bckt (const numb3& bckt)		// Do loop build bucket 
+void Build::do_Loop_bckt (const numb3& bckt)		// Do loop build bucket
     {
     if (global.interrupt) return ;
 
@@ -808,7 +805,7 @@ void Build::do_Fermion_bckt (const numb3& bckt)		// Do Fermion build bckt
 		{
 		cout << "do_Fermion_bckt " << bcktnum
 		     << " maxord " << maxord
-		     << " cord " << cord 
+		     << " cord " << cord
 		     << " [" << op << "," << a
 		     << "] (" << op.order << "+" << a.corder << ")\n" << flush ;
 		}
@@ -985,7 +982,7 @@ cout << "Doing curv stats\n" << flush ;
 cout << "Doing lagr stats\n" << flush ;
     for (const auto& rec : lagr) lagrstats.add (rec) ;
 cout << "Doing geo stats\n" << flush ;
-    TASK_ARENA (Save::geothreadnum(), bckt,
+    TASK_ARENA (Save::geothreadnum(),
 	FOR_EACH (bckt.begin(), bckt.end(), Build::do_geostat_bckt)) ;
     }
 

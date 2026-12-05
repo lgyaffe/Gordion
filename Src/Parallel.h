@@ -5,19 +5,28 @@
 #include <tbb/task_arena.h>
 #include <tbb/parallel_for_each.h>
 
-#ifdef DELPHI
-using intrange = tbb::blocked_range<int> ;
-using sizrange = tbb::blocked_range<size_t> ;
-#endif
+using numrange = tbb::blocked_range<numb> ;
 
-#define FOR_EACH tbb::parallel_for_each
-#define TASK_ARENA(n,cap,code) \
-    if (n) { tbb::task_arena arena(n); arena.execute([&cap]{code;}); } \
+#define TASK_ARENA(n,code) \
+    if (n) { tbb::task_arena arena(n); arena.execute([&]{code;}); } \
     else code ;
+
+#define FOR_EACH \
+    tbb::parallel_for_each
+
+#define PARALLEL_FOR(first,last,grain,func) \
+    tbb::parallel_for (numrange (first,last,grain), \
+	[&](const numrange& chunk) \
+	{ for (numb i (chunk.begin()) ; i != chunk.end() ; ++i) func(i) ; })
+
 #else
 #include <execution>
-#define FOR_EACH std::for_each
-#define TASK_ARENA(n,cap,code) code
+
+#define TASK_ARENA(n,code)	code
+#define FOR_EACH		std::for_each
+
+#define PARALLEL_FOR(first,last,grain,func) \
+    { for (numb i (first) ; i != last ; ++i) func(i) ; }
 #endif
 
 #endif
