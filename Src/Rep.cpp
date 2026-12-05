@@ -224,7 +224,8 @@ ostream& operator<< (ostream& stream, const Proj& proj)	// Print projector
 
 uint Rep::known (const string& name)			// Return named rep index
     {
-    return Rep::list.map.at(name) ;
+    try { return Rep::list.map.at(name) ; }
+    catch (const exception&) { gripe ("Unknown representation " + name) ; }
     }
 
 ostream& operator<< (ostream& stream, const Rep& rep)	// Print Rep

@@ -92,9 +92,15 @@ bool Symm::operator==(const Symm&s) const noexcept		// Compare transformation
     return sgn == s.sgn && map == s.map ;
     }
 
+uint Symm::knownindx (const string& name)			// Return named symmetry index
+    {
+    try { return list.map.at(name) ; }
+    catch (const exception&) { gripe ("Unknown symmetry " + name) ; }
+    }
+
 uint Symm::knownindx (const string&& name)			// Return named symmetry index
     {
-    return list.map.at(name) ;
+    return knownindx (name) ;
     }
 
 SymmTerm Symm::known (const string&& name)			// Return named symmetry

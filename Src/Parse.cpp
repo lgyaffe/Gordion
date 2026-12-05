@@ -209,11 +209,7 @@ bool Parse::parse_set (istringstream& line)		// Parse "set" commands
 	{
 	if (isword(word,"representation") && parse_args (line,word))
 	    {
-	    try { global.repnum = Rep::known (word) ; }
-	    catch (const exception& e)
-		{
-		gripe ("Unknown representation " + word) ;
-		}
+	    global.repnum = Rep::known (word) ;
 	    }
 	else if (isword(word,"stage") && parse_args (line,word))
 	    {
@@ -904,21 +900,16 @@ bool Parse::parse_call (istringstream& line)		// Parse "call" commands
 	    cout << (obs.imag() ? "i (\n\t" : "(\n\t") ;
 	    cout << ans << " )\n" ;
 	    }
+
 	else if (isword(word,"compose") && parse_args (line,word2,word))
 	    {
-	    try {
-		auto		indx1	{ Symm::knownindx(std::move(word))  } ;
-		auto		indx2	{ Symm::knownindx(std::move(word2)) } ;
-		const auto&	symm1	{ Symm::list[indx1] } ;
-		const auto&	symm2	{ Symm::list[indx2] } ;
-		auto		indx3	{ symm2 (symm1) } ;
-		const auto&	symm3	{ Symm::list[indx3] } ;
-		cout << symm2.name << " * " << symm1.name << " = " << symm3.name << "\n" ;
-		}
-	    catch (const exception& e)
-		{
-		gripe ("Unknown symmetry: " + word2 + " or " + word) ;
-		}
+	    uint	indx1 { Symm::knownindx(word)  } ;
+	    uint	indx2 { Symm::knownindx(word2) } ;
+	    const auto&	symm1 { Symm::list[indx1] } ;
+	    const auto&	symm2 { Symm::list[indx2] } ;
+	    auto	indx3 { symm2 (symm1) } ;
+	    const auto&	symm3 { Symm::list[indx3] } ;
+	    cout << symm2.name << " * " << symm1.name << " = " << symm3.name << "\n" ;
 	    }
 	else if (isword(word,"do_inner") && parse_args (line,word))
 	    {
@@ -937,20 +928,14 @@ bool Parse::parse_call (istringstream& line)		// Parse "call" commands
 	    }
 	else if (isword(word,"transform") && parse_args (line,word,word2))
 	    {
-	    try {
-		auto		indx	{ Symm::knownindx(std::move(word)) } ;
-		const auto&	symm	{ Symm::list[indx] } ;
-		Obs		o	{ word2 } ;
-		bool		Cflip	{ o.is_fermi() || o.is_Loop() } ;
-		int		start	( Cflip && symm.isCodd() ? o.size() - 1 : 0 ) ;
-		int		sgn	{ o.trans(symm,start) } ;
-		char		c	{ sgn == 1 ? '+' : '-' } ;
-		cout << symm.name << "(" << word2 << ") = " << c << " " << o << "\n" ;
-		}
-	    catch (const exception& e)
-		{
-		gripe ("Unknown symmetry " + word + " or Obs " + word2) ;
-		}
+	    uint	indx	{ Symm::knownindx(word) } ;
+	    const auto&	symm	{ Symm::list[indx] } ;
+	    Obs		o	{ word2 } ;
+	    bool	Cflip	{ o.is_fermi() || o.is_Loop() } ;
+	    int		start	( Cflip && symm.isCodd() ? o.size() - 1 : 0 ) ;
+	    int		sgn	{ o.trans(symm,start) } ;
+	    char	c	{ sgn == 1 ? '+' : '-' } ;
+	    cout << symm.name << "(" << word2 << ") = " << c << " " << o << "\n" ;
 	    }
 	else if (isword(word,"u1bound") && parse_args (line,word))
 	    {
