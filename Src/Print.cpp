@@ -203,17 +203,7 @@ void Print::print_rep (const string& word)	// Print Rep(s)
 	cout << "Defined Symmetry Projectors:\n" ;
 	for (const auto& rep : Rep::list) cout << rep ;
 	}
-    else
-	{
-	try {
-	    uint i { Rep::known (word) } ;
-	    cout << Rep::list[i] ;
-	    }
-	catch (const exception& e)
-	    {
-	    gripe ("Unknown representation: " + word) ;
-	    }
-	}
+    else cout << Rep::list[Rep::known (word)] ;
     }
 
 void Print::print_rep ()			// Report active Rep
@@ -236,13 +226,7 @@ void Print::print_symm (bool detail)		// Print Symm::list
 
 void Print::print_symm (const string& word)	// Print specified Symm
     {
-    try {
-	cout << Symm::list[Symm::knownindx(std::move(word))] << "\n" ;
-	}
-    catch (const exception& e)
-	{
-	gripe ("Unknown symetry: " + word) ;
-	}
+    cout << Symm::list[Symm::knownindx(word)] << "\n" ;
     }
 
 void Print::print_symmsets ()			// Print Canon::symmset
