@@ -141,7 +141,7 @@ void PolyTerm::print (ostream& stream, const ObsList& l) const	// Print PolyTerm
     Print::coeffprt (stream, coeff) ;
     if (!item[0] && Print::is_one (std::abs(coeff))) stream << l(item[0]) ;
     for (int k(0) ; k < PSIZ ; ++k)
-	if (item[k]) stream << (k ? " <" : "<") << l(item[k]) << ">" ;
+	if (item[k]) stream << (k ? " " : "") << l(item[k]) ;
     }
 
 ostream& operator<< (ostream& stream, const ObsPoly& poly)	// Print ObsPoly
