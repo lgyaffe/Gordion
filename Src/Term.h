@@ -2,7 +2,8 @@
 #define TERM_H
 #include "Print.h"
 
-template <typename C,typename T> class Term 	// T object w. C coefficient
+template <typename C,typename T>
+class Term 					// T object w. C coefficient
     {
     public:
     C	coeff = 0.0 ;
