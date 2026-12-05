@@ -4,29 +4,35 @@
 #if defined(__APPLE__) || defined(__MACH__)
 #include <sys/sysctl.h>
 #define PAGESIZE 16 * 1024
-inline int numcores()
+inline int numcores()			// return # of (available) cores
     {
     int    cnt (0) ;
     size_t len { sizeof (cnt) } ;
     return sysctlbyname ("hw.logicalcpu", &cnt, &len, NULL, 0) ? 0 : cnt ;
     }
-inline size_t memtot()
+inline size_t memtot()			// return total system memory
     {
     uint64_t mem (0) ;
     size_t   len { sizeof(mem) } ;
     return sysctlbyname ("hw.memsize", &mem, &len, NULL, 0) ? 0 : mem ;
     }
-inline size_t memused()
+inline size_t memused()			// return total memory used
     {
     struct rusage usage ;
     getrusage (RUSAGE_SELF, &usage) ;
     return usage.ru_maxrss ;
     }
-inline double cpumsec()
+inline double usermsec()		// return user mode cpu msec
     {
     struct rusage usage ;
     getrusage (RUSAGE_SELF, &usage) ;
-    return usage.ru_utime.tv_sec + usage.ru_utime.tv_usec * 1.e-3 ;
+    return usage.ru_utime.tv_sec * 1000 + usage.ru_utime.tv_usec * 1.e-3 ;
+    }
+inline double sysmsec()			// return kernel mode cpu msec
+    {
+    struct rusage usage ;
+    getrusage (RUSAGE_SELF, &usage) ;
+    return usage.ru_stime.tv_sec * 1000 + usage.ru_stime.tv_usec * 1.e-3 ;
     }
 
 #elif defined (__linux__)
@@ -51,7 +57,13 @@ inline size_t memused()
     getrusage (RUSAGE_SELF, &usage) ;
     return usage.ru_maxrss * 1024 ;
     }
-inline double cpumsec()
+inline double usermsec()
+    {
+    struct rusage usage ;
+    getrusage (RUSAGE_SELF, &usage) ;
+    return usage.ru_stime.tv_sec + usage.ru_stime.tv_usec * 1.e-3 ;
+    }
+inline double sysmsec()
     {
     struct rusage usage ;
     getrusage (RUSAGE_SELF, &usage) ;
@@ -79,16 +91,27 @@ inline size_t memused()
     GetProcessMemoryInfo (GetCurrentProcess(), &pmc, sizeof(pmc)) ;
     return pmc.PeakWorkingSetSize ;
     }
-inline double cpumsec()
+inline double usermsec()
     {
     HANDLE	hproc { GetCurrentProcess() } ;
-    FILETIME	creat, exit, kernel, user ;
+    FILETIME	creat, exit, kern, user ;
     GetProcessTimes (hproc, &creat, &exit, &kern, &user) ;
     ULONGLONG uli ;
     uli.LowPart  = user.dwLowDateTime  ;
     uli.HighPart = user.dwHighDateTime ;
     return static_cast<double>(uli) * 1.e-4 ;
     }
+inline double sysmsec()
+    {
+    HANDLE	hproc { GetCurrentProcess() } ;
+    FILETIME	creat, exit, kern, user ;
+    GetProcessTimes (hproc, &creat, &exit, &kern, &user) ;
+    ULONGLONG uli ;
+    uli.LowPart  = kern.dwLowDateTime  ;
+    uli.HighPart = kern.dwHighDateTime ;
+    return static_cast<double>(uli) * 1.e-4 ;
+    }
+
 #endif
 
 #endif
