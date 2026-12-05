@@ -43,10 +43,11 @@ void sig_catch (int signum)			// Catch interrupts
 
     if (Parse::timing && tics > 10)
 	{
-	Parse::myout << "Clock time:    " << nicetime (tics)      << "\n"
-		     << "CPU time:      " << nicetime (cpumsec()) << "\n"
-		     << "Memory used:   " << nicemem  (memused()) << "\n"
-		     << "System memory: " << nicemem  (memtot())  << "\n" ;
+	Parse::myout << "Clock time:    " << nicetime (tics)       << "\n"
+		     << "User cpu time: " << nicetime (usermsec()) << "\n"
+		     << "Sys cpu time:  " << nicetime (sysmsec())  << "\n"
+		     << "Memory used:   " << nicemem  (memused())  << "\n"
+		     << "System memory: " << nicemem  (memtot())   << "\n" ;
 	}
     exit (code) ;
     }
