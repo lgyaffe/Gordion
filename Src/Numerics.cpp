@@ -386,8 +386,7 @@ doub Numerics::eval_delta (bool print)			// Predict minimum
 
 const Cdvec& Numerics::eval_spectra (string word, bool print)	// Evaluate spectrum
     {
-    try { return eval_spectra (Rep::known (word), print) ; }
-    catch (const exception& e) { gripe ("Unknown representation " + word) ; }
+    return eval_spectra (Rep::known (word), print) ;
     }
 
 const Cdvec& Numerics::eval_spectra (uint repnum, bool print)	// Evaluate spectrum
@@ -456,7 +455,7 @@ void Numerics::do_dvev (doub s, const Rvec& v, Rvec& dv)	// Evaluate vev derivs
 	}
     else numerics.vev_buf = numerics.vev.memptr() ;
 
-    TASK_ARENA (Save::geothreadnum(), bckt,
+    TASK_ARENA (Save::geothreadnum(),
 	FOR_EACH (bckt.begin(), bckt.end(), do_dvev_bckt)) ;
 
     if (blab > 2)
