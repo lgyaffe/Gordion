@@ -135,7 +135,7 @@ class Obs : public Str				// Obs = Str + meta-info
     friend ObsList ;
 
     private:
-    void	validate  () const ;			// Validate
+    void	validate  (bool = false) const ;	// Validate
     } ;
 
 using ObsBag = unordered_set<Obs,Strhash,Str_eq> ;	// Bag of Obs

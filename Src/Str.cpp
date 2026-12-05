@@ -1,5 +1,6 @@
 #include "Str.h"
 #include "Gripe.h"
+#include "Blab.h"
 
 Str::Str (const string& s)		// Construct from printable string
     {
@@ -35,9 +36,7 @@ Str::Str (const string& s)		// Construct from printable string
 	if (in_thy(x)) push_back (it-symbname.begin()) ;
 	else gripe (format("Invalid symbol for theory: {}", s)) ;
 	}
-#ifdef DELPHI
     validate() ;
-#endif
     }
 
 bool Str::isclosed(const_iterator beg, const_iterator end)	// Closed (sub)string?
@@ -147,11 +146,6 @@ ostream& operator<< (ostream& stream, const Str& str)		// Print -> stream
     return stream ;
     }
 
-#ifdef DELPHI
-#include "Global.h"
-#include "Symm.h"
-#include "Blab.h"
-
 void Str::validate () const
     {
     if (size() == 0) return ;
@@ -175,20 +169,19 @@ void Str::validate () const
 	if (is_S(c))				++S ;
 	if (isferm(c) && !isconj(c))		++fs ;
 	if (isferm(c) &&  isconj(c))		++Fs ;
-	if (isferm(c) && isderiv(c))		++derivs ;
+	if (isferm(c) && isderiv(c) && iseuc)	++derivs ;
 	if (isE(c)  || isElink(c))		++Es ;
 	if (isEE(c) || isEElink(c))		Es += 2 ;
 	}
     if      (nf  > theory.nf)	 	err = "has excess fermion flavors" ;
     else if (dim > theory.dim)	 	err = "exceeds lattice dimension" ;
     else if (S && size() != 1)	 	err = "is malformed entropy" ;
-    else if (fs + Fs && (fs != Fs))	err = "has bad fermion insertions" ;
+    else if (Es > 2 - (fs || Fs))	err = "has excessive E's" ;
     else if (fs > 1)			err = "has excessive fermions" ;
     else if (Fs > 1)			err = "has excessive Fermions" ;
-    else if ((fs || Fs) && (Es > 1))	err = "has excessive E's" ;
     else if (Fs && !is_F(front()))	err = "is malformed fermion string" ;
     else if (fs && !is_f(back()))	err = "is malformed fermion string" ;
-    else if (iseuc && derivs)		err = "has Grassmann derivative" ;
+    else if (derivs)			err = "has Grassmann derivative" ;
 
     if (!err && size() > 1)
 	{
@@ -199,6 +192,10 @@ void Str::validate () const
 	}
     if (err) gripe (format("Bad Str: {} {}", print(), err)) ;
     }
+
+#ifdef DELPHI
+#include "Global.h"
+#include "Symm.h"
 
 bool Str::nongauge () const				// All symbs gauge?
     {

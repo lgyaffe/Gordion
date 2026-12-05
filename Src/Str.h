@@ -14,8 +14,8 @@ class Str : public string				// Symbol string
     Str	(const_iterator p,const_iterator q) : string(p,q) {}
     Str	(const string& s) ;
 
-    int		join     (symb) ;			// Append Symb
-    int		join     (const_iterator, const_iterator) ; // Append
+    int		join     (symb) ;
+    int		join     (const_iterator, const_iterator) ;
     int		joinends (Str::iterator, Str::iterator) noexcept ;
     Str&	joinends () { resize (joinends (begin(), end())) ; return *this ; }
     void	excise   (Str::iterator, Str::iterator) noexcept ;	
@@ -24,18 +24,13 @@ class Str : public string				// Symbol string
     string	print	 (const_iterator, const_iterator) const ;
     string	print    () const ;
 
-#ifdef DELPHI
-    bool	alllinks () const ;			// No specials?
-    bool	nongauge () const ;			// Is non-gauge??
-    void	validate () const ;			// Validate
-    int		canon    () ;				// Canonicalize
-    int		trans    (const Symm&) noexcept ;	// Symmetry tranform
-#endif
-
     static bool compare (const Str& a, const Str& b) noexcept { return a < b ; }
     static inline bool	dots { false } ;	// print w. symb separators?
 
     friend ostream& operator<< (ostream&, const Str&) ;
+
+    protected:
+    void	validate () const ;			// Validate
     } ;
 
 #endif

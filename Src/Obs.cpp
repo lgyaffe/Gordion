@@ -40,58 +40,36 @@ Obs::Obs(const string& s, ObsType t, short cord, short xord)	// Construct Obs
     validate() ;
     }
 
-void Obs::validate () const				// Test if valid Obs
+void Obs::validate (bool ok_Str) const		// Test if valid Obs
     {
     if (size() == 0 && is_Loop()) return ;
     if (Blab::level(Blab::OBS) > 1)
 	cout << "Obs::validate " << *this << "\n" << flush ;
 
+    if (!ok_Str) Str::validate() ;		// teset if valid Str
     int	S	(0) ;
     int	fs	(0) ;
     int	Fs	(0) ;
     int	Es	(0) ;
-    int	nf	(0) ;
-    int	dim	(0) ;
-    int derivs	(0) ;
-    bool iseuc	{ theory.euclid } ;
 
     const char* err { nullptr } ;
     for (const auto c : *this)
 	{
-	if (islink(c) && dim <= axis(c))	dim = axis(c)+1 ;
-	if (isferm(c) && nf  <= flav(c))	nf  = flav(c)/2+1 ;
-	if (is_S(c))				++S ;
-	if (isferm(c) && !isconj(c))		++fs ;
-	if (isferm(c) &&  isconj(c))		++Fs ;
-	if (isferm(c) && isderiv(c))		++derivs ;
-	if (isE(c)  || isElink(c))		++Es ;
-	if (isEE(c) || isEElink(c))		Es += 2 ;
+	if (is_S(c))			++S ;
+	if (isferm(c) && !isconj(c))	++fs ;
+	if (isferm(c) &&  isconj(c))	++Fs ;
+	if (isE(c)  || isElink(c))	++Es ;
+	if (isEE(c) || isEElink(c))	Es += 2 ;
 	}
-    if      (nf  > theory.nf)	 	err = "has excess fermion flavors" ;
-    else if (dim > theory.dim)	 	err = "exceeds lattice dimension" ;
-    else if (S && size() != 1)	 	err = "is malformed entropy" ;
-    else if (fs + Fs && (fs != Fs))	err = "has bad fermion insertions" ;
-    else if (fs + Fs > 2)		err = "has excessive fermions" ;
-    else if (fs + Es > 2)		err = "has excessive E's" ;
+    if      (fs != Fs)			err = "is not fermion bilinear" ;
     else if (fs == 0 && !isclosed())	err = "is not closed loop" ;
-    else if (fs && !is_F(front()))	err = "is malformed fermion bilinear" ;
-    else if (fs && !is_f(back()))	err = "is malformed fermion bilinear" ;
     else if (Es && islink(front()))	err = "is mis-rotated" ;
-    else if (iseuc && derivs)		err = "has Grassmann derivative" ;
-    else if (fs &&  Es  && type != ObsType::efermion) err = "has wrong type" ;
-    else if (fs && !Es  && type != ObsType::Fermion)  err = "has wrong type" ;
-    else if (!fs && !Es && type != ObsType::Loop)     err = "has wrong type" ;
-    else if (!fs && Es==1 && type != ObsType::Eloop)  err = "has wrong type" ;
-    else if (!fs && Es>1  && type != ObsType::EEloop) err = "has wrong type" ;
-
-    if (!err && size() > 1)
-	{
-	if (ligature (back(),front()))	err = "is malformed" ;
-	for (auto p = cbegin()+1 ; !err && p < cend() ; ++p)
-	    {
-	    if (ligature (p[-1],p[0])) err = "is malformed" ;
-	    }
-	}
+    else if (!fs && Es==0 && type != ObsType::Loop)     err = "has wrong type" ;
+    else if (!fs && Es==1 && type != ObsType::Eloop)    err = "has wrong type" ;
+    else if (!fs && Es==2 && type != ObsType::EEloop)   err = "has wrong type" ;
+    else if (fs &&  Es==0 && type != ObsType::Fermion)  err = "has wrong type" ;
+    else if (fs &&  Es==1 && type != ObsType::efermion) err = "has wrong type" ;
+    else if (size() > 1   && ligature (back(),front())) err = "is malformed" ;
     if (err) gripe (format("Bad Obs: {} {}", print(), err)) ;
     }
 
@@ -648,7 +626,7 @@ ostream& ObsList::print (ostream& stream) const			// Print ObsList -> stream
     auto	prevprec { stream.precision(12) } ;
     for (int indx(0) ; indx < size() ; ++indx)
 	{
-	stream << " #" << indx << ": " << *at(indx) ;
+	stream << " #" << indx << ": " << std::setw(8) << at(indx)->print() ;
 	if (addvev && indx < numerics.vev.size())
 	    stream << " = " << numerics.vev[indx] ;
 	stream << "\n" ;
