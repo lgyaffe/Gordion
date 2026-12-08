@@ -1,6 +1,8 @@
 #ifndef SYMM_H
 #define SYMM_H
-#include "Op.h"
+#include "List.h"
+#include "Symb.h"
+#include "Term.h"
 #include <bitset>
 
 class Symm ;
@@ -38,7 +40,6 @@ class Symm						// Symmetry transformation
 
     Symm() : map (Symb::symblist) {}			// default constructor
 
-    pair<int,Op> operator()(const Op&) const ;		  // Transform Op
     int		 operator()(const Symm&) const noexcept ; // Compose tranformations
     bool	 operator==(const Symm&) const noexcept ; // Compare transformations
     bool	 isCodd() const { return sgn[Cbit] ; }	  // conjugating symmetry?

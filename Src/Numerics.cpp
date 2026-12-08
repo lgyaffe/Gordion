@@ -250,7 +250,11 @@ const Dmtx& Numerics::eval_curv (uint repnum, int print) // Evaluate T-even curv
 	    curvature.raw_print (" T-even curvature =") ;
 	    }
 	cout << Rep::list[repnum].name ;
-	sort (eig_gen (curvature)).raw_print (" T-even curvature eigenvalues =") ;
+	if (Cdvec eigs ; eig_gen (eigs,curvature))
+	    {
+	    sort (eigs).raw_print (" T-even curvature eigenvalues =") ;
+	    }
+	else cout << " T-even curvature decomposition failed\n" ;
 	cout << setprecision (prevprec) ;
 	}
     return curvature ;
@@ -306,7 +310,11 @@ const Dmtx& Numerics::eval_metr (uint repnum, int print) // Evaluate T-odd curv
 	    metric.raw_print (" T-odd curvature =") ;
 	    }
 	cout << Rep::list[repnum].name ;
-	sort (eig_gen (metric)).raw_print (" T-odd curvature eigenvalues =") ;
+	if (Cdvec eigs ; eig_gen (eigs,metric))
+	    {
+	    sort (eigs).raw_print (" T-odd curvature eigenvalues =") ;
+	    }
+	else cout << " T-odd curvature decomposition failed\n" ;
 	cout << setprecision (prevprec) ;
 	}
     return metric ;
@@ -674,35 +682,38 @@ bool Numerics::check_curv (const Dmtx& curv)		// OK curvature eigs?
     {
     if (curv.n_rows)
 	{
-	Cdvec	eigs  { eig_gen(curv) } ;
-	Uvec	reals { sort_index (arma::real (eigs),"ascend")  } ;
-	Uvec	imags { sort_index (arma::imag (eigs),"descend") } ;
-	bool	negok { theory.euclid && global.stage } ;
-	uint	minr  ( reals[0] ) ;
-	uint	maxi  ( imags[0] ) ;
-	int	ncmplx (0) ;
-	int	nneg   (0) ;
+	if (Cdvec eigs ; eig_gen (eigs,curv))
+	    {
+	    Uvec	reals { sort_index (arma::real (eigs),"ascend")  } ;
+	    Uvec	imags { sort_index (arma::imag (eigs),"descend") } ;
+	    bool	negok { theory.euclid && global.stage } ;
+	    uint	minr  ( reals[0] ) ;
+	    uint	maxi  ( imags[0] ) ;
+	    int	ncmplx (0) ;
+	    int	nneg   (0) ;
 
-	if (eigs[minr].real() < 0)
-	    {
-	    status.warn = true ;
-	    for (auto i : reals)
+	    if (eigs[minr].real() < 0)
 		{
-		if (eigs[i].real() >= 0) break ;
-		if (nneg == status.negeig.size()) break ;
-		status.negeig[nneg++] = eigs[i].real() ;
+		status.warn = true ;
+		for (auto i : reals)
+		    {
+		    if (eigs[i].real() >= 0) break ;
+		    if (nneg == status.negeig.size()) break ;
+		    status.negeig[nneg++] = eigs[i].real() ;
+		    }
+		}
+	    if (eigs[maxi].imag() > 0)
+		{
+		status.warn = true ;
+		for (auto i : imags)
+		    {
+		    if (eigs[i].imag() <= 0) break ;
+		    if (ncmplx == status.cmplxeig.size()) break ;
+		    status.cmplxeig[ncmplx++] = eigs[i] ;
+		    }
 		}
 	    }
-	if (eigs[maxi].imag() > 0)
-	    {
-	    status.warn = true ;
-	    for (auto i : imags)
-		{
-		if (eigs[i].imag() <= 0) break ;
-		if (ncmplx == status.cmplxeig.size()) break ;
-		status.cmplxeig[ncmplx++] = eigs[i] ;
-		}
-	    }
+	else cout << " curvature decomposition failed\n" ;
 	}
     return status.warn ;
     }

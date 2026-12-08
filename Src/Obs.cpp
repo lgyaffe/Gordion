@@ -8,36 +8,98 @@
 #include "Blab.h"
 #include <regex>
 
-Obs::Obs(const Op& a)					// Convert Op -> Obs
+Obs::Obs(const string& s)				// Construct Obs
+    : Obs(s,obstype(s),-1,-1) {}
+
+Obs::Obs(const string& s, ObsType t, short cord, short xord) // Construct Obs
     :
-    Str(a), corder(a.order), xorder(-1)
+    Str(s), type(t), corder(cord), xorder(xord)
+    {
+    if (Blab::level(Blab::OBS) > 3) cout << "Obs(string&) " << s << "\n" << flush ;
+    joinends() ;
+    findstart() ;
+    validate(true) ;
+    }
+
+Obs::Obs(const Op& a) : Str(a), corder(a.order), xorder(-1) // Convert Op -> Obs
     {
     type = a.is_Fermion() ? ObsType::Fermion :
 	   a.is_Eloop()   ? ObsType::Eloop : ObsType::Loop ;
     }
 
-Obs::Obs(const string& s)				// Construct Obs
-    :
-    Str(s), type(obstype(s)), corder(-1), xorder(-1)
+ObsType Obs::obstype (const string s)			// Determine Obs type
     {
-    if (Blab::level(Blab::OBS) > 3)
-	{
-	cout << "Obs(string&) " << s << "\n" << flush ;
-	}
-    joinends() ;
-    validate() ;
+    std::regex			E_s ("[ABCD]") ;
+    std::regex			F_s ("[FGHI]") ;
+    std::sregex_iterator	end ;
+    std::sregex_iterator	Ebeg (s.begin(), s.end(), E_s) ;
+    std::sregex_iterator	Fbeg (s.begin(), s.end(), F_s) ;
+    int				nE ( std::distance (Ebeg, end) ) ;
+    int				nF ( std::distance (Fbeg, end) ) ;
+
+    if      (nE == 0 && nF == 0) return ObsType::Loop ;
+    else if (nE == 1 && nF == 0) return ObsType::Eloop ;
+    else if (nE == 2 && nF == 0) return ObsType::EEloop ;
+    else if (nE == 0 && nF == 1) return ObsType::Fermion ;
+    else if (nE == 1 && nF == 1) return ObsType::efermion ;
+    else gripe (format("Obs {} is invalid type", s)) ;
     }
 
-Obs::Obs(const string& s, ObsType t, short cord, short xord)	// Construct Obs
-    :
-    Str(s), type(t), corder(cord), xorder(xord)
+int Obs::findstart() noexcept			// Rotate to preferred start
     {
-    if (Blab::level(Blab::OBS) > 3)
+    if (is_Loop() && size() > 0)
 	{
-	cout << "Obs(string&,ObsType,short,short) " << s << "\n" << flush ;
+	int a(0) ;
+	int b(0) ;
+	int len ( size() ) ;
+	auto s { c_str() } ;
+
+	while (++b < len)
+	    {
+	    int k(0) ;
+	    while (k < len && s[(a+k) % len] == s[(b+k) % len]) ++k ;
+	    if (k < len && s[(b+k) % len] < s[(a+k) % len]) a = b ;
+	    }
+	if (a) rotate (begin(), begin() + a, end()) ;
 	}
-    joinends() ;
-    validate() ;
+    else if (is_Eloop() && !singleE(front()))
+	{
+	for (auto ptr = begin() ; ++ptr < end() ;)
+	    {
+	    if (!islink (*ptr)) { rotate (begin(), ptr, end()) ; break ; }
+	    }
+	}
+    else if (is_EEloop() && !doubleE(front()))
+	{
+	const auto&	blab { Blab::level(Blab::OBS) } ;
+
+	if (islink(front()))
+	    {
+	    for (auto ptr = begin() ; ++ptr < end() ;)
+		{
+		if (!islink (*ptr)) { rotate (begin(), ptr, end()) ; break ; }
+		}
+	    midE = -1 ;
+	    }
+
+	int		a(0), b(middleE()), k(0) ;
+	int		len ( size() ) ;
+	auto		s { c_str() } ;
+
+	while (k < len && s[(a+k) % len] == s[(b+k) % len]) ++k ;
+	if (k < len && s[(b+k) % len] < s[(a+k) % len])
+	    {
+	    if (blab > 2)
+		{
+		cout << "Obs::findstart: rotating obs " << *this << " "
+		     << b << " places " << flush ;
+		}
+	    rotate (begin(), begin() + b, end()) ;
+	    midE = len - b ;
+	    if (blab > 2) cout << " -> " << *this << "\n" ;
+	    }
+	}
+    return 1 ;
     }
 
 void Obs::validate (bool ok_Str) const		// Test if valid Obs
@@ -95,64 +157,6 @@ bool Obs::Esublat() const				// E sublattice ?
     short midE { middleE() } ;
     symb  c { (*this)[midE] } ;
     return is_efermion() ? !(midE % 2) ^ (is_LE(c) || is_LEl(c)) : false ;
-    }
-
-ObsType Obs::obstype (const string s)			// Determine Obs type
-    {
-    std::regex			E_s ("[ABCD]") ;
-    std::regex			F_s ("[FGHI]") ;
-    std::sregex_iterator	end ;
-    std::sregex_iterator	Ebeg (s.begin(), s.end(), E_s) ;
-    std::sregex_iterator	Fbeg (s.begin(), s.end(), F_s) ;
-    int				nE ( std::distance (Ebeg, end) ) ;
-    int				nF ( std::distance (Fbeg, end) ) ;
-
-    if      (nE == 0 && nF == 0) return ObsType::Loop ;
-    else if (nE == 1 && nF == 0) return ObsType::Eloop ;
-    else if (nE == 2 && nF == 0) return ObsType::EEloop ;
-    else if (nE == 0 && nF == 1) return ObsType::Fermion ;
-    else if (nE == 1 && nF == 1) return ObsType::efermion ;
-    else gripe (format("Obs {} is invalid type", s)) ;
-    }
-
-int Obs::findstart() noexcept				// Rotate to preferred start
-    {
-    if (is_Loop() && size() > 0)
-	{
-	int a(0) ;
-	int b(0) ;
-	int len ( size() ) ;
-	auto s { c_str() } ;
-
-	while (++b < len)
-	    {
-	    int k(0) ;
-	    while (k < len && s[(a+k) % len] == s[(b+k) % len]) ++k ;
-	    if (k < len && s[(b+k) % len] < s[(a+k) % len]) a = b ;
-	    }
-	if (a) rotate (begin(), begin() + a, end()) ;
-	}
-    else if (is_EEloop() && !doubleE(front()))
-	{
-	const auto&	blab { Blab::level(Blab::OBS) } ;
-	int		a(0), b(middleE()), k(0) ;
-	int		len ( size() ) ;
-	auto		s { c_str() } ;
-
-	while (k < len && s[(a+k) % len] == s[(b+k) % len]) ++k ;
-	if (k < len && s[(b+k) % len] < s[(a+k) % len])
-	    {
-	    if (blab > 2)
-		{
-		cout << "Obs::findstart: rotating obs " << *this << " "
-		     << b << " places " << flush ;
-		}
-	    rotate (begin(), begin() + b, end()) ;
-	    midE = len - b ;
-	    if (blab > 2) cout << " -> " << *this << "\n" ;
-	    }
-	}
-    return 1 ;
     }
 
 int Obs::trans (const Symm& symm, int start) noexcept	// Symmetry transform Obs

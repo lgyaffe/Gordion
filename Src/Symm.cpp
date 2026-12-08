@@ -1,4 +1,5 @@
 #include "Symm.h"
+#include "Gripe.h"
 
 SymmSum SymmTerm::operator+(SymmTerm a) const			// Add SymmTerm's
     {
@@ -58,33 +59,6 @@ int Symm::operator() (const Symm& a) const noexcept		// Compose Symm's
     c.sgn[Cbit] = sgn[Cbit] ^ a.sgn[Cbit] ;
     c.name = "" ;
     return trans2indx.at(c) ;
-    }
-
-pair<int,Op> Symm::operator()(const Op& a) const		// Transform Op
-    {
-    Op   b	{ a } ;
-    bool neg	{ false } ;
-
-    if (isCodd())
-	{
-	bool moveE = nonlink(b.front()) && !isferm(b.front()) ;
-	if (moveE) rotate(b.begin(), b.begin() + 1, b.end()) ; 
-	reverse(b.begin(), b.end()) ;
-	}
-    for (auto& symb : b)
-	{
-	neg ^= sgn[symb] ;
-	symb = map[symb] ;
-	}
-    if (!theory.euclid && isferm(b.back()) && isstag(b.back()))
-	{
-	b.back()  = stag(b.back()) ;
-	b.front() = stag(b.front()) ;
-	if (b.size() % 2) neg ^= 1 ;
-	}
-    else if (a.type == OpType::Loop) b.findstart() ;
-
-    return std::make_pair ((neg ? -1 : 1), b) ;
     }
 
 bool Symm::operator==(const Symm&s) const noexcept		// Compare transformation

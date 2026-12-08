@@ -11,6 +11,8 @@ enum class OpType : char			// Operator types
     Invalid
     } ;
 
+class Symm ;
+
 class Op : public Str				// Op = generator term
     {
     public:
@@ -34,8 +36,7 @@ class Op : public Str				// Op = generator term
 	Str	(s),
 	type	(t),
 	order	(o)
-	{ if (type == OpType::Loop) findstart() ;
-	  if (check) validate() ; }
+	{ findstart() ; if (check) validate() ; }
 
     Op (const Obs& a) 				// Convert Obs -> Op
 	:
@@ -46,7 +47,8 @@ class Op : public Str				// Op = generator term
 		 a.is_Loop() ? OpType::Loop : OpType::Invalid)
 	{}
 
-    void findstart() ;
+    int trans (const Symm&) noexcept ;		// Symmetry transform
+
     bool oddlen()	const { return size() % 2 ; }
     bool is_Loop()	const { return type == OpType::Loop ; }
     bool is_Eloop()	const { return type == OpType::Eloop ; }
@@ -64,14 +66,16 @@ class Op : public Str				// Op = generator term
     friend ostream& operator<< (ostream&, const Op&) ;	// Print Op
 
     private:
-    void		validate() ;
+    void		findstart() noexcept ;		// Rotate to start
+    void		validate() ;			// Validate
     } ;
 
 class OpList : public Index<Op>			// Indexed list of Op's
     {
     public:
-    void setprimary () ;		// Identify primary Op's
-    numb store (const Op& op)		// Store Op in list
+    void setprimary () ;			// Identify primary Op's
+
+    numb store (const Op& op)			// Store Op in list
 	{
 	numb indx { Index::store (op,op) } ;
 	if (indx >= size()) fatal ("OpList::store: bad store! ") ;

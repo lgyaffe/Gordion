@@ -3,7 +3,6 @@
 #include "Types.h"
 
 class Symm ;
-class Str ;
 
 template <typename Key, typename... Value>
 using hash = unordered_map<Key, Value...> ;	// unordered_map alias

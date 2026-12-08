@@ -2,27 +2,67 @@
 #include "Commute.h"
 #include "Global.h"
 #include "Gripe.h"
+#include "Symm.h"
 #include <numeric>
 #include <regex>
+
+Op::Op(const string& s, short ord)		// Construct from string
+    : Op(s,optype(s),ord) {}
 
 Op::Op(const string& s, OpType t, short ord)	// Construct from string
     :
     Str(s), type(t), order(ord)
     {
     if (order > MAXORD) gripe ("Max Op order exceeded: recompile with NUM64") ;
-    if (type == OpType::Loop) findstart() ;
     joinends() ;
+    findstart() ;
     validate() ;
     }
 
-Op::Op(const string& s, short ord)		// Construct from string
-    :
-    Str(s), type(optype(s)), order(ord)
+OpType Op::optype (const string s)		// Determine Op type
     {
-    if (order > MAXORD) gripe ("Max Op order exceeded: recompile with NUM64") ;
-    joinends() ;
-    if (type == OpType::Loop) findstart() ;
-    validate() ;
+    int				nE = 0 ;
+    int				nF = 0 ;
+    std::regex			E_s ("[ABCD]") ;
+    std::regex			F_s ("[FGHI]") ;
+    std::sregex_iterator	Ebeg (s.begin(), s.end(), E_s) ;
+    std::sregex_iterator	Fbeg (s.begin(), s.end(), F_s) ;
+    std::sregex_iterator	Eend ;
+    std::sregex_iterator	Fend ;
+
+    while (Ebeg != Eend) { ++nE ; ++Ebeg ; }	// count E's
+    while (Fbeg != Fend) { ++nF ; ++Fbeg ; }	// count F's
+
+    if      (nE == 0 && nF == 0) return OpType::Loop ;
+    else if (nE == 1 && nF == 0) return OpType::Eloop ;
+    else if (nE == 0 && nF == 1) return OpType::Fermion ;
+    else gripe (format("Op {} is invalid type", s)) ;
+    }
+
+void Op::findstart() noexcept			// Rotate to preferred start
+    {
+    if (is_Loop() && size() > 0)
+	{
+	int a(0) ;
+	int b(0) ;
+	int len ( size() ) ;
+	auto s { c_str() } ;
+
+	while (++b < len)
+	    {
+	    int k(0) ;
+	    while (k < len && s[(a+k) % len] == s[(b+k) % len]) ++k ;
+	    if (k < len && s[(b+k) % len] < s[(a+k) % len]) a = b ;
+	    }
+	if (a) rotate (begin(), begin() + a, end()) ;
+	}
+    else if (is_Eloop() && !singleE(front()))
+	{
+	for (auto ptr = begin() ; ++ptr < end() ;)
+	    {
+	    if (singleE (*ptr)) { rotate (begin(), ptr, end()) ; break ; }
+	    }
+	}
     }
 
 void Op::validate()				// Test Op validity
@@ -64,40 +104,31 @@ void Op::validate()				// Test Op validity
     if (err) gripe (format("Bad Op: {} {}", Str::print(), err)) ;
     }
 
-OpType Op::optype (const string s)		// Determine Op type
+int Op::trans (const Symm& symm) noexcept  // In-place symmetry transform
     {
-    int				nE = 0 ;
-    int				nF = 0 ;
-    std::regex			E_s ("[ABCD]") ;
-    std::regex			F_s ("[FGHI]") ;
-    std::sregex_iterator	Ebeg (s.begin(), s.end(), E_s) ;
-    std::sregex_iterator	Fbeg (s.begin(), s.end(), F_s) ;
-    std::sregex_iterator	Eend ;
-    std::sregex_iterator	Fend ;
+    if (symm.is_id())	return 1 ;
+    bool neg { false } ;
 
-    while (Ebeg != Eend) { ++nE ; ++Ebeg ; }	// count E's
-    while (Fbeg != Fend) { ++nF ; ++Fbeg ; }	// count F's
-
-    if      (nE == 0 && nF == 0) return OpType::Loop ;
-    else if (nE == 1 && nF == 0) return OpType::Eloop ;
-    else if (nE == 0 && nF == 1) return OpType::Fermion ;
-    else gripe (format("Op {} is invalid type", s)) ;
-    }
-
-void Op::findstart()				// Rotate to preferred start
-    {
-    int a(0) ;
-    int b(0) ;
-    int len ( size() ) ;
-    auto s { c_str() } ;
-
-    while (++b < len)
+    if (symm.isCodd())
 	{
-	int k(0) ;
-	while (k < len && s[(a+k) % len] == s[(b+k) % len]) ++k ;
-	if (k < len && s[(b+k) % len] < s[(a+k) % len]) a = b ;
+	bool moveE = Symb::nonlink(front()) && !isferm(front()) ;
+	if (moveE) rotate(begin(), begin() + 1, end()) ; 
+	reverse(begin(), end()) ;
 	}
-    if (a) rotate (begin(), begin() + a, end()) ;
+    for (auto& c : *this)
+	{
+	neg ^= symm.sgn[c] ;
+	c = symm.map[c] ;
+	}
+    if (!theory.euclid && isferm(back()) && isstag(back()))
+	{
+	back()  = stag(back()) ;
+	front() = stag(front()) ;
+	if (size() % 2) neg ^= 1 ;
+	}
+    else if (type == OpType::Loop) findstart() ;
+
+    return neg ? -1 : 1 ;
     }
 
 OpSum::OpSum (OpList& oplist)				// Constructor
@@ -105,7 +136,7 @@ OpSum::OpSum (OpList& oplist)				// Constructor
     vector<OpTerm>::vector(), list (oplist)
     {}
 
-OpSum::OpSum (OpTerm* beg, OpTerm* end, OpList& oplist) // Constructor
+OpSum::OpSum (OpTerm* beg, OpTerm* end, OpList& oplist)	// Constructor
     :
     vector<OpTerm>::vector(beg, end), list (oplist)
     {}

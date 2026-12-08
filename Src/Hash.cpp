@@ -1,10 +1,6 @@
 #include "Hash.h"
 #include "Symm.h"
 
-static_assert(std::is_base_of_v<std::string, Str>);
-static_assert(std::is_invocable_v<const Strhash&, const Str&>);
-static_assert(std::is_invocable_v<const Str_eq&, const Str&, const Str&>);
-
 std::size_t Symmhash::operator()(const Symm& s) const noexcept	// Symm hash function
     {
     string buf { s.map.data(), s.map.size() } ;

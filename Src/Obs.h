@@ -59,7 +59,6 @@ class Obs : public Str				// Obs = Str + meta-info
 	{ if (check) validate() ; } ;			
 
     int		canon	  () ;				// Canonicalize
-    int		findstart () noexcept ;			// Rotate to start
     short	middleE	  () const ;			// Return mid-E loc
     bool	Esublat	  () const ; 			// E sublattice?
     SiteVec&	sitelist  () const ;			// Sort site coords
@@ -135,6 +134,7 @@ class Obs : public Str				// Obs = Str + meta-info
     friend ObsList ;
 
     private:
+    int		findstart () noexcept ;			// Rotate to start
     void	validate  (bool = false) const ;	// Validate
     } ;
 
@@ -148,6 +148,7 @@ class ObsSubset : public std::map<Obs,numb>		// Obs subset
 	for (const auto& [o,i] : s) stream << o << " " ;
 	return stream ;
 	}
+    int		findstart () noexcept ;			// Rotate to start
     } ;
 
 class ObsStats : public array<vector<vector<ulong>>,nobstype>	// Obs statistics

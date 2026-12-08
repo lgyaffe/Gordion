@@ -27,30 +27,31 @@ Gen::Gen (const OpSum& s, const GenHdr& hdr, int rep, real coeff)  // Constructo
 			  : hdr.T_odd) ^ !Rep::list[rep].C_even)
     { inner_commute() ; }
 
-Gen::Gen (const Op& op, const Proj& proj)		// Construct with given projector
+Gen::Gen (const Op& a, const Proj& proj)		// Construct with given projector
     :
-    OpSum (global.info (op.is_Fermion()).ops),
-    order (op.order),
-    T_odd (op.is_coord()),
-    imag  ((theory.euclid ? op.is_FermionO() : op.is_coord()) ^ !proj.C_even())
+    OpSum (global.info (a.is_Fermion()).ops),
+    order (a.order),
+    T_odd (a.is_coord()),
+    imag  ((theory.euclid ? a.is_FermionO() : a.is_coord()) ^ !proj.C_even())
     {
     if (Blab::level(Blab::GEN) > 1)
 	{
-	cout << "Gen::Gen (Op&, Proj&) " << op << " " << proj.name << "\n" ;
+	cout << "Gen::Gen (Op&, Proj&) " << a << " " << proj.name << "\n" ;
 	}
     for (uint i(0) ; i < proj.size() ; ++i)
 	{
 	if (proj[i])
 	    {
-	    auto [sgn,trans]	{ Symm::list[i](op) } ;
-	    numb indx		{ oplist().store (trans) } ;
+	    Op	b   { a } ;
+	    int	sgn { b.trans(Symm::list[i]) } ;
+	    numb indx		{ oplist().store (b) } ;
 	    emplace_back (OpTerm (indx, proj[i] * sgn) ) ;
 	    }
 	}
     if (int k = OpSum::collect(true))		// collect terms
 	{
 	coeff = k/proj.denom ;
-	type = op.type ;
+	type = a.type ;
 	inner_commute() ;
 	}
     }
@@ -69,28 +70,29 @@ Gen::Gen (const OpSum& s, const Proj& proj)		// Construct with given projector
 
     for (const OpTerm& t : s)
 	{
-	const Op op { oplist() [t.item] } ;
+	const Op a { oplist() [t.item] } ;
 	if (tmptype == OpType::Invalid)
 	    {
-	    tmptype = op.type ;
-	    order   = op.order ;
-	    T_odd   = op.is_coord() ;
-	    imag    = (iseuc ? op.is_FermionO() : op.is_coord()) ^ !proj.C_even() ;
+	    tmptype = a.type ;
+	    order   = a.order ;
+	    T_odd   = a.is_coord() ;
+	    imag    = (iseuc ? a.is_FermionO() : a.is_coord()) ^ !proj.C_even() ;
 	    }
-	else if (tmptype != op.type  || T_odd  != op.is_coord() || order != op.order)
+	else if (tmptype != a.type  || T_odd  != a.is_coord() || order != a.order)
 	    {
-	    cout << "Gen::Gen: gen " << *this << " + op " << op << "\n" ;
-	    if (op.type  != tmptype)	gripe ("Differing OpTypes") ;
-	    if (op.order != order)	gripe ("Differing Op orders") ;
-	    if (op.is_coord() != T_odd) gripe ("Differing T-symms") ;
+	    cout << "Gen::Gen: gen " << *this << " + op " << a << "\n" ;
+	    if (a.type  != tmptype)	gripe ("Differing OpTypes") ;
+	    if (a.order != order)	gripe ("Differing Op orders") ;
+	    if (a.is_coord() != T_odd) gripe ("Differing T-symms") ;
 	    }
 
 	for (uint i(0) ; i < proj.size() ; ++i)
 	    {
 	    if (proj[i])
 		{
-		auto [sgn,trans] { Symm::list[i](op) } ;
-		numb indx	 { oplist().store (trans) } ;
+		Op  b   { a } ;
+		int sgn { b.trans(Symm::list[i]) } ;
+		numb indx	 { oplist().store (b) } ;
 		emplace_back (indx, t.coeff * proj[i] * sgn) ;
 		}
 	    }

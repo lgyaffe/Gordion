@@ -30,7 +30,7 @@ Str::Str (const string& s)		// Construct from printable string
 	    }
 	resize (q + 1 - begin()) ;
 	}
-    else	// known symbol name
+    else				// known symbol name
 	{
 	symb x ( it - symbname.begin() ) ;
 	if (in_thy(x)) push_back (it-symbname.begin()) ;
@@ -39,7 +39,7 @@ Str::Str (const string& s)		// Construct from printable string
     validate() ;
     }
 
-bool Str::isclosed(const_iterator beg, const_iterator end)	// Closed (sub)string?
+bool Str::isclosed(citer beg, citer end)	// Closed (sub)string?
     const noexcept
     {
     Coord delta { 0,0,0,0 } ;
@@ -51,7 +51,7 @@ bool Str::isclosed(const_iterator beg, const_iterator end)	// Closed (sub)string
     return delta.isclosed (theory.box) ;
     }
 
-int Str::join(const_iterator beg, const_iterator end)	// Append symb range
+int Str::join(citer beg, citer end)	// Append symb range
     {
     int  k(0) ;
     symb y ;
@@ -76,7 +76,7 @@ int Str::join(symb x)					// Append single symb
     else		{ push_back (x) ; return 1 ; }
     }
 
-void Str::excise(Str::iterator subb, Str::iterator sube)	// Excise substring
+void Str::excise(iter subb, iter sube)	// Excise substring
     noexcept
     {
     auto p { subb - 1 } ;
@@ -92,7 +92,7 @@ void Str::excise(Str::iterator subb, Str::iterator sube)	// Excise substring
     resize (joinends (begin(), p+1)) ;
     }
 
-int Str::joinends (Str::iterator beg, Str::iterator end)	// Join ends
+int Str::joinends (iter beg, iter end)	// Join ends
     noexcept
     {
     for (symb y ; end - beg > 1 && (y = ligature(*(end-1),*beg)) ;)
@@ -114,7 +114,7 @@ int Str::joinends (Str::iterator beg, Str::iterator end)	// Join ends
     return end - beg ;
     }
 
-string Str::print() const					// Print -> string
+string Str::print() const				// Print -> string
     {
     string buf ;
     for (auto& c : *this) buf += symbname[c] ;
@@ -122,7 +122,7 @@ string Str::print() const					// Print -> string
     return buf ;
     }
 
-string Str::print(const_iterator ptr, const_iterator end) const	// Print substring
+string Str::print(citer ptr, citer end) const		// Print substring
     {
     string buf ;
     while (ptr < end) buf += symbname[*ptr++] ;
@@ -130,7 +130,7 @@ string Str::print(const_iterator ptr, const_iterator end) const	// Print substri
     return buf ;
     }
 
-ostream& operator<< (ostream& stream, const Str& str)		// Print -> stream
+ostream& operator<< (ostream& stream, const Str& str)	// Print -> stream
     {
     if (str.size())
 	{
@@ -197,16 +197,16 @@ void Str::validate () const
 #include "Global.h"
 #include "Symm.h"
 
-bool Str::nongauge () const				// All symbs gauge?
-    {
-    for (symb c : *this) if (Symb::nongauge (c)) return true ;
-    return false ;
-    }
-
-bool Str::alllinks () const				// All link symb's?
+bool Str::alllinks () const noexcept			// All link symb's?
     {
     for (symb c : *this) if (!islink(c)) return false ;
     return true ;
+    }
+
+Str::citer Str::nonlink (citer b, citer e) const noexcept // Find first nonlink
+    {
+    while (b < e) if (!islink (*b++)) return b ;
+    return e ;
     }
 
 int Str::trans (const Symm& symm) noexcept		// Symmetry transform Str
