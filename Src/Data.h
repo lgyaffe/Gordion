@@ -114,7 +114,7 @@ class RecIndx				// Data index entry
     public:
     RecordID	id { RecordID::Null } ;	// record ID
     uchar	nslice  { 1 } ;		// # slices if multi-dim block
-    uint	ncol    { 1 } ;		// # cols if multi-dim block
+    uint	ncol    { 0 } ;		// # cols if multi-dim block
     union
 	{
 	ulong	nrow    { 0 } ;		// # rows if multi-dim block
