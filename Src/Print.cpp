@@ -64,7 +64,7 @@ void Print::print_obs (numb i)			// Print indexed Obs
 void Print::print_obs (const string& word)	// Print specified Obs
     {
     if (global.obs.swapped) Save::reload_obs() ;
-    numb indx { global.obs.find (Str (word)) } ;
+    numb indx { global.obs.find (Obs (word)) } ;
     if (indx < MAXNUM) global.obs.print (cout, indx) ;
     else gripe (format("Observable {} not known", word)) ;
     }
