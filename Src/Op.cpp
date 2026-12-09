@@ -1,8 +1,8 @@
 #include "Op.h"
 #include "Commute.h"
 #include "Global.h"
-#include "Gripe.h"
 #include "Symm.h"
+#include "Gripe.h"
 #include <numeric>
 #include <regex>
 
