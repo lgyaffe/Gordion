@@ -167,10 +167,10 @@ void Test::jacobi()				// Test all Gen Jacobi identities
 
 void Test::unitarity ()					// Test links for unitarity
     {
-    for (int i(0) ; i < master.basesymbs.size() ; ++i)
+    for (int i(0) ; i < master.baseptrs.size() ; ++i)
 	{
 	char ch { master.basenames[i] } ;
-	symb x  { master.basesymbs[i] } ;
+	symb x  { master.baseptrs[i].first } ;
 	if (islink (x)) unitarity (string(1,ch)) ;
 	}
     }
@@ -179,7 +179,7 @@ void Test::unitarity (const string& word)		// Test link matrix unitarity
     {
     Str s { word } ;
     if (!s.alllinks()) gripe ("Non-link field: " + word) ;
-    Mtx m { s } ;
+    Mtx m { std::move(s) } ;
     unitarity (word, m) ;
     }
 
