@@ -32,7 +32,7 @@ void Save::save_sys ()					// Save sys info
     if (sysstream.is_open() && path == syspath)
 	{
 	const auto& geopolys	{ global.data().geos[0] } ;
-	if (geopolys.entry().reclen && !geopolys.size())
+	if (geopolys.entry().reclen && geopolys.empty())
 	    gripe ("Rewriting sys info file will lose swapped-out geodesic equations!") ;
 	}
     sysstream.close() ;

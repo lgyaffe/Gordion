@@ -2,7 +2,11 @@
 #define STR_H
 #include "Symb.h"
 
+#ifdef DELPHI
+#include "Geo.h"
+#include "List.h"
 class Symm ;
+#endif
 
 class Str : public string				// Symbol string
     {
@@ -10,10 +14,10 @@ class Str : public string				// Symbol string
     using iter  = iterator ;
     using citer = const_iterator ;
 
-    Str	()		   : string()    {}
-    Str	(const symb c)     : string(1,c) {}
-    Str	(citer p, citer q) : string(p,q) {}
-    Str	(const symb* p, const symb* q) : string(p,q) {}
+    Str	()				: string()    {}
+    Str	(symb c)			: string(1,c) {}
+    Str	(citer p, citer q)		: string(p,q) {}
+    Str	(const symb* p, const symb* q)	: string(p,q) {}
     Str	(const string& s) ;
 
     int		join     (symb) ;
@@ -28,10 +32,13 @@ class Str : public string				// Symbol string
 
     bool	alllinks () const noexcept ;		// No specials?
     int		canon    () ;				// Canonicalize
+#ifdef DELPHI
     int		trans    (const Symm&) noexcept ;	// Symmetry tranform
+#endif
 
-    static citer nonlink (citer, citer) noexcept ;
-    static bool compare (const Str& a, const Str& b) noexcept { return a < b ; }
+    static citer nonlink (citer, citer) noexcept ;	// Find non-links
+    static bool	 compare (const Str& a, const Str& b) noexcept { return a < b ; }
+
     static inline bool	dots { false } ;	// print w. symb separators?
 
     friend ostream& operator<< (ostream&, const Str&) ;
@@ -41,9 +48,6 @@ class Str : public string				// Symbol string
     } ;
 
 #ifdef DELPHI
-#include "Geo.h"
-#include "List.h"
-
 class StrList: public List<Str>			// Indexed list of Str's
     {
     public:
@@ -60,7 +64,6 @@ class StrList: public List<Str>			// Indexed list of Str's
     } ;
 
 inline StrList		StrList::list ;			// Stored Str's
-
 #endif
 
 #endif

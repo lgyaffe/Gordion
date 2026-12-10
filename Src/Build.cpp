@@ -88,7 +88,7 @@ void Build::mk_grad()				// Build gradient
     if (ham.entry().nelem != nterms) mk_ham() ;
     if (grad.entry().id != RecordID::Grad) fatal ("mk_grad: bad record ID!") ;
     if (!maxord && !global.xtraobs) gripe ("Make some observables first!") ;
-    if (!gens.size()) Gen::geninit (global.stage) ;
+    if (gens.empty()) Gen::geninit (global.stage) ;
 
     const auto&	neven	{ global.info().neven.front() } ;
     const auto&	obslist	{ global.obs } ;
@@ -144,7 +144,7 @@ void Build::mk_curv (uint repnum)			// Build curvature
     if (ham.entry().nelem != nterms) mk_ham() ;
     if (curv.entry().id != RecordID::Curv) fatal ("mk_curv: bad record ID!") ;
     if (!maxord && !global.xtraobs) gripe ("Make some observables first!") ;
-    if (!global.info().gens[0].size()) Gen::geninit (global.stage) ;
+    if (global.info().gens[0].empty()) Gen::geninit (global.stage) ;
 
     auto	numobs	{ obslist.size() } ;
     auto	ngens	{ gens.size() } ;
@@ -212,7 +212,7 @@ void Build::mk_lagr (uint repnum)			// Build Lagrange bracket
 
     if (!maxord && !global.xtraobs) gripe ("Make some observables first!") ;
     if (lagr.entry().id != RecordID::Lagr) fatal ("mk_lagr: bad record ID!") ;
-    if (!global.info().gens[0].size()) Gen::geninit (global.stage) ;
+    if (global.info().gens[0].empty()) Gen::geninit (global.stage) ;
 
     const auto&	neven	{ global.info().neven[repnum] } ;
     auto	numobs	{ obslist.size() } ;
@@ -265,7 +265,7 @@ void Build::mk_geos()				// Build geodesic equations
 
     if (blab && blab < 3) cout << "geodesics: " << flush;
     if (!global.info().maxord) gripe ("Make some observables first!") ;
-    if (!gens.size()) Gen::geninit (global.stage) ;
+    if (gens.empty()) Gen::geninit (global.stage) ;
 
     global.obs.freeze   = true ;
     Canon::cache.freeze = true ;
@@ -294,7 +294,7 @@ void Build::mk_obs (uint target)		// Build observables
 	{
 	clear_obs (1) ;
 	if (target < maxord) clear_obs (0) ;
-	if (!gens.size()) Gen::geninit (0) ;
+	if (gens.empty()) Gen::geninit (0) ;
 	if (obslist.nobsG <= 1) obslist.obsinit (0) ;
 	auto numobs { obslist.size() } ;
 	while (maxord < target)

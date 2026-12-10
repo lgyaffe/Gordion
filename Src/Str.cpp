@@ -195,6 +195,7 @@ void Str::validate () const
 
 #ifdef DELPHI
 #include "Global.h"
+#include "List.h"
 #include "Symm.h"
 
 bool Str::alllinks () const noexcept			// All link symb's?
@@ -227,5 +228,45 @@ int Str::trans (const Symm& symm) noexcept		// Symmetry transform Str
     ++global.count().symmtrans ;
     return neg ? -1 : 1 ;
     }
+
+numb StrList::store (const Str& s)			// Store Str in list
+    {
+    auto [iter, isnew] { map.try_emplace (s, (*this).size()) } ;
+    numb indx { iter->second } ;
+    if (isnew) push_back (&(iter->first)) ;
+    return indx ;
+    }
+
+GeoTerm StrList::catalog (Str& s)			// Catalog Str in StrList
+    {
+    uint	blab	{ Blab::level(Blab::OBS) } ;
+    const auto& symlist { Symm::list } ;
+    if (blab > 1) cout << "StrList: storing " << s << " -> " ;
+
+    numb	sgnsym	{ s.canon() } ;
+    numb	symidx	( abs (sgnsym) ) ;
+    real	sgn	( sgnsym < 0 ? -1 : 1 ) ;
+    if (blab > 1) cout << (sgn < 0 ? '-' : ' ') << symlist[symidx]
+		       << " (" << s << ")\n" ;
+    return GeoTerm { GeoIndx { symidx, store(s), 0 }, sgn } ;
+    }
+
+ostream& StrList::print (ostream& stream, uint indx) const	// Print indexed Str
+    {
+    const Str& s { *at(indx) } ;
+    stream << " Str #" << indx << ": " << s << "\n" ;;
+    return stream ;
+    }
+
+ostream& StrList::print (ostream& stream) const			// Print StrList -> stream
+    {
+    stream << "Stored strings::\n" ;
+    for (int indx(0) ; indx < size() ; ++indx)
+	{
+	stream << " #" << indx << ": " << *at(indx) << "\n" ;
+	}
+    return stream ;
+    }
+
 #endif
 

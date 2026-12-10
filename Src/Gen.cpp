@@ -380,7 +380,7 @@ int Gen::addgen (const OpSum& s)		// Add new generator
     Op		op1  { list[s.front().item] } ;	// N.B. non-ref
     bool	isF  { op1.is_Fermion() } ;
 
-    if (!global.info(isF).gens.size()) geninit (isF) ;
+    if (global.info(isF).gens.empty()) geninit (isF) ;
     std::fill (newgens.begin(), newgens.end(), 0) ;
 
     switch (op1.type)
