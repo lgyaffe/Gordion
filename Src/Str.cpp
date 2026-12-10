@@ -204,7 +204,7 @@ bool Str::alllinks () const noexcept			// All link symb's?
     return true ;
     }
 
-Str::citer Str::nonlink (citer b, citer e) const noexcept // Find first nonlink
+Str::citer Str::nonlink (citer b, citer e) noexcept	// Find first nonlink
     {
     while (b < e) if (!islink (*b++)) return b ;
     return e ;
