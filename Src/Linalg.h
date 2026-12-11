@@ -1,7 +1,6 @@
 #ifndef LINALG
 #define LINALG
 #include "Types.h"
-#define ARMA_WARN_LEVEL 1
 #include <armadillo>
 
 using Uvec   = arma::Col<arma::uword> ;

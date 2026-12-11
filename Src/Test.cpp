@@ -170,7 +170,7 @@ void Test::unitarity ()					// Test links for unitarity
     for (int i(0) ; i < master.baseptrs.size() ; ++i)
 	{
 	char ch { master.basenames[i] } ;
-	symb x  { master.baseptrs[i].first } ;
+	symb x  { master.baseptrs[i].basex } ;
 	if (islink (x)) unitarity (string(1,ch)) ;
 	}
     }

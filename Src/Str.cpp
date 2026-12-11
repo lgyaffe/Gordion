@@ -263,7 +263,7 @@ ostream& StrList::print (ostream& stream) const			// Print StrList -> stream
     stream << "Stored strings::\n" ;
     for (int indx(0) ; indx < size() ; ++indx)
 	{
-	stream << " #" << indx << ": " << *at(indx) << "\n" ;
+	stream << " #" << indx << ": " << std::setw(12) << at(indx)->print() << "\n" ;
 	}
     return stream ;
     }
